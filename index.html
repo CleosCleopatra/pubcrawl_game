@@ -12,7 +12,7 @@
    PICTURE: the map itself, plus pub "trading cards".
    COLOUR/TYPE: ink-violet night, coral lamp light, mint for "you". Lilita One + Rubik.
    LAYOUT: one centred column, map on top, choices below. */
-:root{--bg:#150f33;--land:#211849;--path:#3a2e74;--ink:#f6f1ff;--mute:#b6aade;--coral:#ff7a59;--mint:#4fe3c1;--lilac:#a98bff;--card:#2a1f5c;--line:#43367f;--bad:#ff5c7a}
+:root{--open:#2ee07a;--soon:#ffb020;--shut:#5b5570;--crew:#ff5fb0;--bg:#150f33;--land:#211849;--path:#3a2e74;--ink:#f6f1ff;--mute:#b6aade;--coral:#ff7a59;--mint:#4fe3c1;--lilac:#a98bff;--card:#2a1f5c;--line:#43367f;--bad:#ff5c7a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:.2em 0 .4em;text-wrap:balance}
@@ -138,11 +138,30 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 .maphint{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);z-index:2;background:#150f33d0;color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;pointer-events:none;transition:opacity .6s}
 .pub{cursor:pointer}
 .pub .lbl{font:700 11.5px Rubik,sans-serif;fill:#fff;paint-order:stroke;stroke:#150f33;stroke-width:3.2px;stroke-linejoin:round}
-.pub.closed .lbl,.pub.soon .lbl,.pub.rej .lbl{fill:#cfc8ea}
-.pub.closed .base{fill:#3d3566}.pub.soon .base{fill:#8f86bd}.pub.rej .base{opacity:.4}
+.pub.closed .lbl{fill:#bdb6d6}
+.pub .base{fill:var(--open)}.pub.soon .base{fill:var(--soon)}.pub.closed .base{fill:var(--shut)}.pub.rej .base{opacity:.45}
+.pub .x{display:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}.pub.closed .x{display:block}.pub.closed .house{display:none}
 .pub .glow{opacity:0}.pub.open .glow{opacity:.55;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
 .prompt{display:flex;flex-direction:column;gap:8px}
+.hud{flex-wrap:wrap}.nextc{flex-basis:100%;font-size:14px;color:var(--mute);margin-top:-2px}.nextc b{color:var(--ink)}.nextc .urg{color:#ff8a8a}
+.closing h3{margin:0 0 6px;font-size:20px}
+.closing table{width:100%;border-collapse:collapse;font-size:15px}
+.closing td{padding:7px 4px;border-top:1px solid var(--line);white-space:nowrap}
+.closing td.n{white-space:normal;cursor:pointer}
+.closing td.r{text-align:right;font-variant-numeric:tabular-nums}
+.closing tr.urgent td.r:last-child{color:#ff8a8a;font-weight:700}
+.closing .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.closing .more{margin-top:8px;font:500 14px Rubik,sans-serif;background:none;border:0;color:var(--mint);cursor:pointer;padding:6px 0}
+.closing .note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.side{display:flex;flex-direction:column;gap:10px}
+@media (min-width:900px){
+  body.wide #app{max-width:1180px}
+  body.wide #s-map.on{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px 16px;align-items:start}
+  body.wide #s-map .hud{grid-column:1/-1}
+  body.wide #s-map .side{grid-column:2;grid-row:2/span 3;position:sticky;top:64px}
+  body.wide #s-map > .mapwrap, body.wide #s-map > .legend, body.wide #s-map > p{grid-column:1}
+}
 .prompt.flash{animation:flash 1.2s ease}
 @keyframes flash{0%{box-shadow:0 0 0 0 #4fe3c1}30%{box-shadow:0 0 0 6px #4fe3c188}100%{box-shadow:0 0 0 0 #4fe3c100}}
 .prompt .left{color:var(--mint);font-weight:700;margin:0}
@@ -150,12 +169,15 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 </style>
 <section class="screen" id="s-map">
-  <div class="hud"><span class="clock" id="clock">17:00</span><span class="pill" id="hudA"></span><span class="pill" id="hudB"></span></div>
+  <div class="hud"><span class="clock" id="clock">17:00</span><span class="pill" id="hudA"></span><span class="pill" id="hudB"></span><div class="nextc" id="nextClose"></div></div>
   <div class="mapwrap" id="mapBox"><div id="map"></div>
-    <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zMe" aria-label="Show my crew" title="Show my crew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4fe3c1" stroke-width="2.4"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button id="zAll" aria-label="Whole map" title="Whole map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button></div>
+    <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zMe" aria-label="Show my crew" title="Show my crew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5fb0" stroke-width="2.4"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button id="zAll" aria-label="Whole map" title="Whole map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button></div>
     <div class="maphint" id="mapHint">Drag to move · pinch or + − to zoom · tap a pub</div></div>
-  <div class="legend"><span><i style="background:var(--coral);box-shadow:0 0 8px var(--coral)"></i>open (glowing)</span><span><i style="background:#7d73ad"></i>not open yet</span><span><i style="background:#3d3566;border:1px solid #6f6699"></i>closed</span><span><i style="background:var(--mint)"></i>your crew</span></div>
-  <div class="prompt panel" id="prompt"></div>
+  <div class="legend"><span><i style="background:var(--open);box-shadow:0 0 8px var(--open)"></i>open</span><span><i style="background:var(--soon)"></i>opens later</span><span><i style="background:var(--shut)"></i>closed ✕</span><span><i style="background:#fff"></i>✓ done</span><span><i style="background:var(--crew)"></i>your crew</span></div>
+  <div class="side">
+    <div class="prompt panel" id="prompt"></div>
+    <div class="panel closing" id="closing"></div>
+  </div>
   <p class="mute"><small>Map: the official SP2 pub crawl map. Walking times come from our model; 12:an (in the Lindholmen box) is a tram ride away, and Rotary is off the map to the east.</small></p>
 </section>
 
@@ -173,7 +195,7 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
   <div class="status" id="sumStatus">Saving your answers…</div>
   <div class="panel">
     <h3>Now: can you go par?</h3>
-    <p>19 pubs. Each closes at its own time. A crowd of <span class="nAg">2,100</span> simulated students running our model is out there filling up queues. Get into every pub and spend at least 15 minutes inside each one to get a drink, before it closes.</p>
+    <p>19 pubs. Each closes at its own time. A crowd of <span class="nAg">2,100</span> simulated students running our model is out there filling up queues. Get into every pub and spend at least 20 minutes inside each one to get a drink, before it closes.</p>
     <button class="btn mint wide" id="bToPar">Start the Par Challenge</button>
   </div>
   <button class="btn ghost wide" id="bCopy" hidden>Copy my answers (test mode)</button>
@@ -183,7 +205,7 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 <section class="screen" id="s-parintro">
   <h2>The Par Challenge</h2>
   <div class="panel">
-    <p><b>Goal:</b> get into all 19 pubs before each one closes. In each pub you spend at least 15 minutes getting and drinking something; it only counts once those minutes are up. Your time is when you leave the last pub.</p>
+    <p><b>Goal:</b> get into all 19 pubs before each one closes. In each pub, the first one included, you spend at least 20 minutes getting and drinking something; it only counts once those minutes are up. After that you can leave or stay longer. Your time is when you leave the last pub.</p>
     <p><b>You know</b> what the par walkers in our model know: opening hours, each pub's popularity and staying score, capacity and walking times. Tap a pub on the map to see them.</p>
     <p><b>You don't know</b> the queues until you get there. Then you decide: join it, or walk on.</p>
     <p class="mute">Your route is saved so we can see which strategies people really use. Play as many times as you like.</p>
@@ -919,7 +941,7 @@ const CONFIG = {
   MIN_STAYING_TIME: 20,        // used in the queue wait estimate
   STAYING_RANGE: 100,
   RANDOMNESS_SCORE: 2.0,       // softmax temperature
-  PAR_MIN_STAY: 15,            // min stay per pub for par walkers (report draft, Table 2)
+  PAR_MIN_STAY: 20,            // Par Challenge: min minutes inside every pub, the first one included (players may stay longer)
   MIN_STAY: 15,                // everyone needs at least this long inside a pub to get a drink
   MAX_QUEUE: 70,               // no queue is ever longer than this (minutes): nobody's d goes above it
   STORY_MAX_PUBS: 6,           // pubs in the "choose your night" story
@@ -973,7 +995,7 @@ const CONFIG = {
     "Gasquen":        {url:"", credit:""}, "JA Pripps":     {url:"", credit:""}, "Rotary":      {url:"", credit:""},
     "Café Bulten":    {url:"", credit:""}
   },
-  VERSION: "2026-12-08e"
+  VERSION: "2026-12-08f"
 };
 // Positions on the official SP2 pub crawl map (image pixels, 567 x 586) and label side.
 // Kaos, Häks and Globala Punkten are not on that map: their positions are guesses.
@@ -1024,7 +1046,7 @@ const API = {
 };
 
 /* ---------------- screens + sheet dialogs ---------------- */
-function show(id){ closeSheet(null); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); }
+function show(id){ closeSheet(null); document.body.classList.toggle('wide', id === 's-map'); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); }
 let sheetResolve = null;
 function sheet(html, opts = {}){
   closeSheet(null);
@@ -1102,24 +1124,25 @@ function mapSVG(cfg){
   const pubs = P.map((p,j) => {
     const [x,y,side] = POS[j], st = cfg.status ? cfg.status(j) : 'open';
     const lx = side==='l'?-14:side==='r'?14:0, ly = side==='t'?-15:side==='b'?24:4.5, anchor = side==='l'?'end':side==='r'?'start':'middle';
-    const own = cfg.own === j ? `<circle r="14" fill="none" stroke="#0f7a63" stroke-width="2.5" stroke-dasharray="4 3"/>` : '';
-    const chk = cfg.visited && cfg.visited.has(j) ? `<g transform="translate(8,-8)"><circle r="6" fill="#4fe3c1" stroke="#10302a" stroke-width="1.2"/><path d="M-2.6 0 L-.6 2 L2.6 -2" stroke="#10302a" stroke-width="1.8" fill="none"/></g>` : '';
+    const own = cfg.own === j ? `<circle r="14" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 3"/>` : '';
+    const chk = cfg.visited && cfg.visited.has(j) ? `<g transform="translate(8,-8)"><circle r="6" fill="#fff" stroke="#150f33" stroke-width="1.2"/><path d="M-2.6 0 L-.6 2 L2.6 -2" stroke="#150f33" stroke-width="1.8" fill="none"/></g>` : '';
     return `<g class="pub ${st}" data-j="${j}" transform="translate(${x},${y})" role="button" tabindex="0" aria-label="${esc(p.name)}">
       <circle class="glow" r="19" fill="url(#glow${j%2})"/>
       <circle r="20" fill="transparent"/>${own}
-      <circle class="base" r="9.5" fill="hsl(${HUES[j]} 85% 58%)" stroke="#150f33" stroke-width="2.2"/>
-      <path d="M-4 3 V-.5 L0 -4 L4 -.5 V3 Z" fill="#150f33" opacity=".85" pointer-events="none"/>${chk}
+      <circle class="base" r="9.5" stroke="#150f33" stroke-width="2.2"/>
+      <path class="house" d="M-4 3 V-.5 L0 -4 L4 -.5 V3 Z" fill="#150f33" opacity=".85" pointer-events="none"/>
+      <path class="x" d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" pointer-events="none"/>${chk}
       <text class="lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(p.short)}</text></g>`;
   }).join('');
   return `<svg viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Map of the pub crawl">
-    <defs><radialGradient id="glow0"><stop offset="0" stop-color="#ff5a2c"/><stop offset="1" stop-color="#ff5a2c" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glow1"><stop offset="0" stop-color="#ff9a2c"/><stop offset="1" stop-color="#ff9a2c" stop-opacity="0"/></radialGradient></defs>
+    <defs><radialGradient id="glow0"><stop offset="0" stop-color="#2ee07a"/><stop offset="1" stop-color="#2ee07a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow1"><stop offset="0" stop-color="#2ee07a"/><stop offset="1" stop-color="#2ee07a" stop-opacity="0"/></radialGradient></defs>
     <image href="${window.MAP_IMG || ''}" x="0" y="0" width="${MAP_W}" height="${MAP_H}"/>
     <rect width="${MAP_W}" height="${MAP_H}" fill="#150f33" opacity=".22" pointer-events="none"/>
-    ${route ? `<polyline points="${route}" fill="none" stroke="#150f33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><polyline points="${route}" fill="none" stroke="#4fe3c1" stroke-width="2.6" stroke-dasharray="1.5 5" stroke-linecap="round"/>` : ''}
+    ${route ? `<polyline points="${route}" fill="none" stroke="#150f33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><polyline points="${route}" fill="none" stroke="#ff5fb0" stroke-width="2.6" stroke-dasharray="1.5 5" stroke-linecap="round"/>` : ''}
     ${pubs}
     ${cfg.token !== false ? `<g id="tok" transform="translate(${POS[cfg.here ?? 0][0]},${POS[cfg.here ?? 0][1]})" pointer-events="none">
-      <circle r="13" fill="#4fe3c1" opacity=".35"/><g fill="#4fe3c1" stroke="#10302a" stroke-width="1.2">
+      <circle r="13" fill="#ff5fb0" opacity=".4"/><g fill="#ff5fb0" stroke="#3a0d24" stroke-width="1.2">
       <circle cx="-6" cy="-3" r="3.2"/><circle cx="6" cy="-3" r="3.2"/><circle cx="-3.5" cy="4" r="3.2"/><circle cx="3.5" cy="4" r="3.2"/><circle cx="0" cy="-1" r="4.2" fill="#fff"/></g></g>` : ''}
   </svg>`;
 }
@@ -1224,7 +1247,32 @@ const drag = {active: false, pts: new Map(), moved: 0, startPub: null, t0: 0, la
   // start zoomed in on phones, whole map on wide screens
   if (matchMedia('(max-width: 600px)').matches) MV.w = 300;
 })();
-function setHud(t, a, b){ $('clock').textContent = clockOf(t); $('hudA').textContent = a; $('hudB').textContent = b; }
+function setHud(t, a, b){ setClock(t); $('hudA').textContent = a; $('hudB').textContent = b; }
+// what the closing-times table shows: {mode: 'story' | 'par', visited: Set, t}
+const CL = {mode: null, visited: new Set(), t: 0, all: false, lastMin: -1};
+function setClock(t){ $('clock').textContent = clockOf(t); CL.t = t;
+  if (Math.floor(t) !== CL.lastMin){ CL.lastMin = Math.floor(t); renderClosing();
+    if (CL.status) document.querySelectorAll('#map .pub').forEach(g => { const st = CL.status(+g.dataset.j); if (!g.classList.contains(st)) g.setAttribute('class', 'pub ' + st); }); } }
+function renderClosing(){
+  const el = $('closing'); if (!el || !CL.mode) return;
+  const t = CL.t, par = CL.mode === 'par', need = par ? CONFIG.PAR_MIN_STAY : CONFIG.MIN_STAY;
+  const rows = [...Array(NP).keys()].filter(j => !CL.visited.has(j) && t < P[j].close).sort((a, b) => P[a].close - P[b].close || P[a].open - P[b].open);
+  const shown = CL.all ? rows : rows.slice(0, 5);
+  const col = j => isOpen(j, t) ? 'var(--open)' : 'var(--soon)';
+  el.innerHTML = `<h3>${par ? 'Still to visit, closing first' : 'Closing next'}</h3>
+    <table><tr><td class="mute">Pub</td><td class="r mute">Closes</td><td class="r mute">Time left</td></tr>
+    ${shown.map(j => { const left = P[j].close - t;
+      return `<tr class="${left - need <= 60 ? 'urgent' : ''}"><td class="n" data-j="${j}"><span class="dot" style="background:${col(j)}"></span>${esc(P[j].name)}${isOpen(j, t) ? '' : `<small class="mute"> · opens ${clockOf(P[j].open)}</small>`}</td><td class="r">${clockOf(P[j].close)}</td><td class="r">${left >= 60 ? Math.floor(left/60) + ' h ' + String(Math.round(left%60)).padStart(2,'0') : Math.round(left) + ' min'}</td></tr>`; }).join('')}
+    </table>
+    ${rows.length > 5 ? `<button class="more" id="clMore">${CL.all ? 'Show only the next 5' : `Show all ${rows.length}`}</button>` : ''}
+    <p class="note">${rows.length ? `Red: less than an hour left to get in and stay your ${need} minutes.` : 'Nothing left to visit.'} Tap a name to see the pub.</p>`;
+  const nc = $('nextClose');
+  if (nc){ const j = rows[0];
+    nc.innerHTML = j === undefined ? '' : (() => { const left = P[j].close - t, txt = left >= 60 ? `${Math.floor(left/60)} h ${String(Math.round(left%60)).padStart(2,'0')}` : `${Math.round(left)} min`;
+      return `Next to close: <b>${esc(P[j].name)}</b> at ${clockOf(P[j].close)} · <span class="${left - need <= 60 ? 'urg' : ''}">${txt} left</span>`; })(); }
+  const m = $('clMore'); if (m) m.onclick = () => { CL.all = !CL.all; renderClosing(); };
+  el.onclick = e => { const td = e.target.closest('td.n'); if (td && mapTap) mapTap(+td.dataset.j); };
+}
 function setPrompt(html, flash){ const el = $('prompt'); el.innerHTML = html; if (flash){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
 const PAUSE = 1600;   // ms to linger on "arriving…" and "you're in!" moments
 function nextPrompt(left, extra = ''){
@@ -1341,12 +1389,12 @@ const FLAVOUR = [
 let ST = null;
 function storyStatus(j){
   if (ST.rejected.has(j)) return 'rej';
-  if (ST.visited.has(j)) return 'open';
-  if (isOpen(j, ST.t)) return 'open';
-  return P[j].open > ST.t ? 'soon' : 'closed';
+  const t = CL.mode === 'story' ? CL.t : ST.t;
+  if (isOpen(j, t)) return 'open';
+  return P[j].open > t ? 'soon' : 'closed';
 }
 function drawStory(){
-  curHere = ST.here;
+  curHere = ST.here; Object.assign(CL, {mode: 'story', visited: ST.visited, status: storyStatus, lastMin: -1});
   drawMap('map', {status: storyStatus, visited: ST.visited, route: ST.route, here: ST.here, own: ownPubOf(S.profile.programme)}, j => storyTap(j));
   setHud(ST.t, `Pubs ${ST.visited.size}/${CONFIG.STORY_MAX_PUBS}`, ST.leave !== null ? `Home ${clockOf(ST.leave)}` : 'Story mode');
 }
@@ -1447,12 +1495,12 @@ async function storyLoop(){
 }
 async function tickClock(a, b, ms = 540){
   const steps = Math.max(1, Math.min(30, b - a));
-  for (let k = 1; k <= steps; k++){ $('clock').textContent = clockOf(a + (b-a)*k/steps); await sleep(ms/steps); }
+  for (let k = 1; k <= steps; k++){ setClock(a + (b-a)*k/steps); await sleep(ms/steps); }
 }
 async function animateWalk(mapId, from, to, minutes, perMinute){
   const n = Math.max(1, minutes), speed = perMinute ? 0 : Math.min(45, 900/n);
   for (let k = 1; k <= n; k++){
-    if (perMinute) await perMinute(k); else { await sleep(speed); $('clock').textContent = clockOf(ST.t + k); }
+    if (perMinute) await perMinute(k); else { await sleep(speed); setClock(ST.t + k); }
     moveToken(mapId, from, to, k/n);
   }
 }
@@ -1631,12 +1679,12 @@ $('bParGo').onclick = () => {
   S.profile.nickname = n; store.set('nick', n); startPar();
 };
 function parStatus(j){
-  if (PR.visited.has(j)) return 'open';
-  if (isOpen(j, PR.sim.t)) return 'open';
-  return P[j].open > PR.sim.t ? 'soon' : 'closed';
+  const t = PR.sim.t;
+  if (isOpen(j, t)) return 'open';
+  return P[j].open > t ? 'soon' : 'closed';
 }
 function drawPar(){
-  curHere = PR.here ?? 0;
+  curHere = PR.here ?? 0; Object.assign(CL, {mode: 'par', visited: PR.visited, status: parStatus, lastMin: -1});
   drawMap('map', {status: parStatus, visited: PR.visited, route: PR.route, here: PR.here ?? 0, token: PR.here !== null}, j => parTap(j));
   setHud(PR.sim.t, `${PR.visited.size}/${NP} pubs`, `Queued ${PR.queueMin} min`);
 }
@@ -1666,17 +1714,18 @@ async function startPar(){
   PR = {seed, sim: makeSim(seed), here: null, visited: new Set(), route: [], log: [], queueMin: 0, walkMin: 0, done: false, failed: '', finish: -1, startedAt: Date.now()};
   show('s-map');
   centreOn(280, 330, matchMedia('(max-width: 600px)').matches ? 400 : MAX_W);
-  setPrompt(`<h3>Where do you start?</h3><p>It's 17:00. Tap the pub your crew starts at.</p><p class="mute"><small>Popularity and staying scores are the model's values. Most pubs open at 19:00; check the hours.</small></p>`);
+  setPrompt(`<h3>Where do you start?</h3><p>It's 17:00. Tap the pub your crew starts at. That's your first pub: you queue there if needed and stay at least ${CONFIG.PAR_MIN_STAY} minutes.</p><p class="mute"><small>Popularity and staying scores are the model's values. Most pubs open at 19:00; check the hours.</small></p>`);
   drawPar();
   const start = await waitForParPick();
   PR.here = start; PR.route.push(start); PR.log.push({e:'start', t:0, pub:start});
+  PR.first = start;   // go straight into the first pub
   drawPar();
   await parLoop();
 }
 function speedBtn(){ return `<button class="btn ghost" id="bSpeed" style="flex:0 0 auto;min-height:40px;padding:8px 14px">${speed === 1 ? 'Speed ×1' : 'Speed ×4'}</button>`; }
 function bindSpeed(){ const b = $('bSpeed'); if (b) b.onclick = () => { speed = speed === 1 ? 4 : 1; b.textContent = speed === 1 ? 'Speed ×1' : 'Speed ×4'; }; }
 async function stepSim(n, msPer){ let ev = {admitted:false, kicked:false};
-  for (let k = 0; k < n; k++){ const e = PR.sim.step(); ev.admitted ||= e.admitted; ev.kicked ||= e.kicked; $('clock').textContent = clockOf(PR.sim.t); if (msPer) await sleep(msPer/speed); if (ev.kicked) break; }
+  for (let k = 0; k < n; k++){ const e = PR.sim.step(); ev.admitted ||= e.admitted; ev.kicked ||= e.kicked; setClock(PR.sim.t); if (msPer) await sleep(msPer/speed); if (ev.kicked) break; }
   return ev; }
 
 async function parLoop(){
@@ -1692,11 +1741,15 @@ async function parLoop(){
       setPrompt(`<p class="left">${esc(PR.left)} ${NEXT_MSG}</p><div class="row" style="align-items:center"><h3 style="margin:0">Choose a pub to head to next</h3>${speedBtn()}</div><p>Tap a pub on the map, then press "Walk here". ${NP - PR.visited.size} to go.</p>`, true); }
     else setPrompt(`<div class="row" style="align-items:center"><h3 style="margin:0">Where next?</h3>${speedBtn()}</div><p>Tap a pub on the map, then press "Walk here". ${NP - PR.visited.size} to go.</p>`);
     PR.left = null; bindSpeed();
-    const j = await waitForParPick();
+    let j;
+    if (PR.first !== null && PR.first !== undefined){ j = PR.first; PR.first = null; }
+    else j = await waitForParPick();
     const from = PR.here, w = W[from][j];
     PR.log.push({e:'go', t: sim.t, from, to: j, walk: w});
-    setPrompt(`<h3>Walking to ${esc(P[j].name)}…</h3>`);
-    await animateWalk('map', from, j, w, async k => { await stepSim(1, 70); });
+    if (w > 0){
+      setPrompt(`<h3>Walking to ${esc(P[j].name)}…</h3>`);
+      await animateWalk('map', from, j, w, async k => { await stepSim(1, 70); });
+    }
     PR.walkMin += w; PR.here = j; PR.route.push(j); drawPar(); focusOn('map', j);
     setPrompt(`<h3>Arriving at ${esc(P[j].name)}…</h3><p>Checking the queue.</p>`);
     await sleep(PAUSE);
@@ -1723,7 +1776,27 @@ async function parLoop(){
     setPrompt(`<h3>In at ${esc(P[j].name)}! 🍻</h3><p>Getting a drink: ${CONFIG.PAR_MIN_STAY} min inside before it counts…</p><div class="bar"><i id="stayBar" style="width:0"></i></div>`);
     let kicked = false;
     for (let k = 1; k <= CONFIG.PAR_MIN_STAY; k++){ const e = await stepSim(1, 45); $('stayBar').style.width = (k/CONFIG.PAR_MIN_STAY*100)+'%'; if (e.kicked){ kicked = true; break; } }
-    if (!kicked){ sim.exit(j); PR.visited.add(j); PR.log.push({e:'out', t: sim.t, pub:j}); PR.left = `You've left ${P[j].name}. ${PR.visited.size}/${NP} done!`; }
+    if (!kicked){
+      PR.visited.add(j); drawPar();
+      // the minimum is done and the pub counts; the crew may stay longer
+      let extra = 0;
+      while (true){
+        const last = PR.visited.size === NP;
+        const leftOpen = P[j].close - sim.t;
+        const opts = [{v:0, l: last ? 'Leave: par complete!' : 'Head to the next pub'}]
+          .concat([10, 20, 30].filter(m => m < leftOpen).map(m => ({v:m, l:`Stay ${m} more min`})));
+        const more = await ask(`${clockOf(sim.t)} · ${P[j].name}`, `<p>Your crew has had its drink here. ✓ <b>${PR.visited.size}/${NP} pubs done.</b></p><p>Leave now, or stay a bit longer?</p>`, opts);
+        if (!more) break;
+        setPrompt(`<h3>Staying longer at ${esc(P[j].name)}</h3><p>${more} more minutes…</p><div class="bar"><i id="stayBar" style="width:0"></i></div>`);
+        let out = false;
+        for (let k = 1; k <= more; k++){ const e = await stepSim(1, 45); $('stayBar').style.width = (k/more*100)+'%'; if (e.kicked){ out = true; break; } }
+        extra += more;
+        if (out){ toast(`${P[j].name} closed, so your crew had to leave.`); break; }
+      }
+      if (sim.player.inside) sim.exit(j); else sim.player = {pub:-1, inQueue:false, inside:false};
+      PR.log.push({e:'out', t: sim.t, pub:j, extra});
+      PR.left = `You've left ${P[j].name}. ${PR.visited.size}/${NP} done!`;
+    }
     else { sim.player = {pub:-1, inQueue:false, inside:false}; PR.log.push({e:'kicked_inside', t: sim.t, pub:j});
       await ask(P[j].name, `<p>It closed at ${clockOf(P[j].close)} before your ${CONFIG.PAR_MIN_STAY} minutes were up, so it doesn't count.</p>`, [{v:1,l:'Back to the map'}]); PR.left = `You were thrown out of ${P[j].name} at closing.`; }
   }
