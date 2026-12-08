@@ -195,7 +195,7 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
   <div class="status" id="sumStatus">Saving your answers…</div>
   <div class="panel">
     <h3>Now: can you go par?</h3>
-    <p>19 pubs. Each closes at its own time. A crowd of <span class="nAg">2,100</span> simulated students running our model is out there filling up queues. Get into every pub and spend at least 20 minutes inside each one to get a drink, before it closes.</p>
+    <p>19 pubs. Each closes at its own time. A crowd of <span class="nAg">2,100</span> simulated students running our model is out there filling up queues. Get into every pub and spend at least 15 minutes inside each one to get a drink, before it closes.</p>
     <button class="btn mint wide" id="bToPar">Start the Par Challenge</button>
   </div>
   <button class="btn ghost wide" id="bCopy" hidden>Copy my answers (test mode)</button>
@@ -205,7 +205,7 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 <section class="screen" id="s-parintro">
   <h2>The Par Challenge</h2>
   <div class="panel">
-    <p><b>Goal:</b> get into all 19 pubs before each one closes. In each pub, the first one included, you spend at least 20 minutes getting and drinking something; it only counts once those minutes are up. After that you can leave or stay longer. Your time is when you leave the last pub.</p>
+    <p><b>Goal:</b> get into all 19 pubs before each one closes. In each pub, the first one included, you spend at least 15 minutes getting and drinking something; it only counts once those minutes are up. After that you can leave or stay longer. Your time is when you leave the last pub.</p>
     <p><b>You know</b> what the par walkers in our model know: opening hours, each pub's popularity and staying score, capacity and walking times. Tap a pub on the map to see them.</p>
     <p><b>You don't know</b> the queues until you get there. Then you decide: join it, or walk on.</p>
     <p class="mute">Your route is saved so we can see which strategies people really use. Play as many times as you like.</p>
@@ -934,22 +934,23 @@ const CONFIG = {
   // Leave "" to run in test mode, where answers stay in the browser.
   SHEET_URL: "https://script.google.com/macros/s/AKfycbxydFk9UimwhG5vACLaY6yxjEoKmt0X9mSxWDgVF8nepWiiQtTryzrEHeNlbLEy5Ba9/exec",
   FINISH_TIME: 600,            // minutes after 17:00 (03:00)
-  // Values from pubcrawl_model.py (Dec 8). Each agent is a group of GROUP_SIZE students
+  // Values from pubcrawl_model.py (Dec 8), except that Popular and Balanced go home earlier
+  // (leaves_average 475 -> 360 and 490 -> 370) so that par is possible. Each agent is a group of GROUP_SIZE students
   // who move together, so capacities and queues are counted in groups.
   GROUP_SIZE: 5,
   NUM_AGENTS: 420,             // groups (= 2,100 students)
   MIN_STAYING_TIME: 20,        // used in the queue wait estimate
   STAYING_RANGE: 100,
   RANDOMNESS_SCORE: 2.0,       // softmax temperature
-  PAR_MIN_STAY: 20,            // Par Challenge: min minutes inside every pub, the first one included (players may stay longer)
+  PAR_MIN_STAY: 15,            // Par Challenge: min minutes inside every pub, the first one included (players may stay longer)
   MIN_STAY: 15,                // everyone needs at least this long inside a pub to get a drink
   MAX_QUEUE: 70,               // no queue is ever longer than this (minutes): nobody's d goes above it
   STORY_MAX_PUBS: 6,           // pubs in the "choose your night" story
   AGENT_TYPES: {               // pop = weight on popularity, own = weight on own section's pub
     "First timers": {pop_average:6,  pop_std:1, own_average:13, own_std:5, d_average:15, d_std:8,  arrival_average:90, arrival_std:25, leaves_average:330, leaves_std:90, stay_average:100, stay_std:30, share:0.23},
-    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:475, leaves_std:60, stay_average:65,  stay_std:10, share:0.30},
+    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:360, leaves_std:60, stay_average:65,  stay_std:10, share:0.30},
     "Loyalists":    {pop_average:6,  pop_std:2, own_average:31, own_std:5, d_average:30, d_std:15, arrival_average:30, arrival_std:15, leaves_average:540, leaves_std:60, stay_average:140, stay_std:15, share:0.14},
-    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:490, leaves_std:90, stay_average:35,  stay_std:20, share:0.34}
+    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:370, leaves_std:90, stay_average:35,  stay_std:20, share:0.34}
   },
   SECTIONS: {A:0.052,V:0.087,F:0.079,H:0.083,I:0.052,KfKb:0.028,E:0.060,IT:0.048,K:0.028,M:0.097,D:0.062,Z:0.052,TD:0.030,GS:0.024,Other:0.217},
   PUBS: [
@@ -995,7 +996,7 @@ const CONFIG = {
     "Gasquen":        {url:"", credit:""}, "JA Pripps":     {url:"", credit:""}, "Rotary":      {url:"", credit:""},
     "Café Bulten":    {url:"", credit:""}
   },
-  VERSION: "2026-12-08f"
+  VERSION: "2026-12-08h"
 };
 // Positions on the official SP2 pub crawl map (image pixels, 567 x 586) and label side.
 // Kaos, Häks and Globala Punkten are not on that map: their positions are guesses.

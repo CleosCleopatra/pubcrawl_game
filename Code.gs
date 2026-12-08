@@ -1,9 +1,11 @@
 /**
  * Pub Crawl Night: backend for the data-collection game.
  *
- * Paste this into Extensions > Apps Script of a Google Sheet, add an HTML
- * file called "index" containing index.html, then Deploy > New deployment >
- * Web app (Execute as: Me, Who has access: Anyone). Share the /exec link.
+ * Paste this into Extensions > Apps Script of a Google Sheet, then
+ * Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+ * The game itself (index.html) is hosted elsewhere, e.g. GitHub Pages, and
+ * sends its answers here: put this deployment's /exec link in the game's
+ * CONFIG.SHEET_URL.
  *
  * Every finished game adds a row to the tab "survey" (the story + pub ratings)
  * or "par" (one row per Par Challenge attempt). Columns are created
@@ -12,14 +14,28 @@
 
 const ALLOWED_TABS = ['survey', 'par'];
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Pub Crawl Night')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+/** GET ?action=leaderboard returns the leaderboard as JSON. */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'leaderboard') return json_(getLeaderboard());
+  return json_({ok: true, info: 'Pub Crawl Night backend is running.'});
 }
 
-/** Called from the game with google.script.run.saveRow(kind, row). */
+/** The game POSTs {kind: 'survey' | 'par', row: {...}} as plain text. */
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    saveRow(body.kind, body.row);
+    return json_({ok: true});
+  } catch (err) {
+    return json_({ok: false, error: String(err)});
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Appends one row to the "survey" or "par" tab. */
 function saveRow(kind, row) {
   if (ALLOWED_TABS.indexOf(kind) < 0) throw new Error('Unknown tab');
   if (!row || typeof row !== 'object') throw new Error('Bad row');
