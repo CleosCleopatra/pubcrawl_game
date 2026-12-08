@@ -51,7 +51,8 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import norm
 
-# ---- same values as the game (Dec 7 calibrated popularity; keep in sync) ----
+# ---- same values as the game / pubcrawl_model.py (Dec 8; keep in sync) ----
+# capacities here are in people; the model divides them by 5 (groups)
 PUBS = {
     0:  {"name": "Röda rummet",     "program": "A",    "capacity": 40,  "open": 120, "close": 600, "popularity": 0.7, "staying": 0.1},
     1:  {"name": "Sigurd",          "program": "V",    "capacity": 50,  "open": 120, "close": 600, "popularity": 0.7, "staying": 0.5},
@@ -59,19 +60,19 @@ PUBS = {
     3:  {"name": "12:an",           "program": "H",    "capacity": 90,  "open": 0,   "close": 360, "popularity": 0.65, "staying": 0.6},
     4:  {"name": "Golden-I",        "program": "I",    "capacity": 80,  "open": 120, "close": 600, "popularity": 0.65, "staying": 0.5},
     5:  {"name": "Kaos",            "program": "KfKb", "capacity": 50,  "open": 120, "close": 480, "popularity": 0.65, "staying": 0.4},
-    6:  {"name": "Kajsabaren",      "program": "E",    "capacity": 85,  "open": 13,  "close": 480, "popularity": 0.85, "staying": 0.7},
-    7:  {"name": "Hubben 2.2",      "program": "IT",   "capacity": 75,  "open": 31,  "close": 540, "popularity": 0.8, "staying": 0.7},
+    6:  {"name": "Kajsabaren",      "program": "E",    "capacity": 85,  "open": 13,  "close": 480, "popularity": 0.6, "staying": 0.7},
+    7:  {"name": "Hubben 2.2",      "program": "IT",   "capacity": 75,  "open": 31,  "close": 540, "popularity": 0.5, "staying": 0.7},
     8:  {"name": "Häks",            "program": "K",    "capacity": 50,  "open": 120, "close": 480, "popularity": 0.7, "staying": 0.3},
-    9:  {"name": "GD Foajén",       "program": "M",    "capacity": 60,  "open": 120, "close": 600, "popularity": 0.4, "staying": 0.6},
+    9:  {"name": "GD Foajén",       "program": "M",    "capacity": 60,  "open": 120, "close": 600, "popularity": 0.1, "staying": 0.6},
     10: {"name": "Basen",           "program": "D",    "capacity": 70,  "open": 120, "close": 480, "popularity": 0.7, "staying": 0.9},
     11: {"name": "Zaloonen",        "program": "Z",    "capacity": 70,  "open": 120, "close": 480, "popularity": 0.85, "staying": 0.7},
     12: {"name": "Järnvägsvagnen",  "program": "TD",   "capacity": 75,  "open": 60,  "close": 480, "popularity": 0.85, "staying": 0.1},
     13: {"name": "Globala Punkten", "program": "GS",   "capacity": 70,  "open": 120, "close": 480, "popularity": 0.8, "staying": 0.5},
-    14: {"name": "Wijkanders",      "program": None,   "capacity": 150, "open": 0,   "close": 300, "popularity": 0.05, "staying": 0.4},
-    15: {"name": "Gasquen",         "program": None,   "capacity": 350, "open": 180, "close": 480, "popularity": 0.15, "staying": 0.6},
-    16: {"name": "JA Pripps",       "program": None,   "capacity": 150, "open": 0,   "close": 480, "popularity": 0.05, "staying": 0.7},
-    17: {"name": "Rotary",          "program": None,   "capacity": 50,  "open": 0,   "close": 420, "popularity": 0.05, "staying": 0.6},
-    18: {"name": "Café Bulten",     "program": None,   "capacity": 90,  "open": 60,  "close": 480, "popularity": 1.0, "staying": 0.5},
+    14: {"name": "Wijkanders",      "program": None,   "capacity": 150, "open": 0,   "close": 300, "popularity": 0.3, "staying": 0.4},
+    15: {"name": "Gasquen",         "program": None,   "capacity": 350, "open": 180, "close": 480, "popularity": 0.5, "staying": 0.6},
+    16: {"name": "JA Pripps",       "program": None,   "capacity": 150, "open": 0,   "close": 480, "popularity": 0.3, "staying": 0.7},
+    17: {"name": "Rotary",          "program": None,   "capacity": 50,  "open": 0,   "close": 420, "popularity": 0.1, "staying": 0.5},
+    18: {"name": "Café Bulten",     "program": None,   "capacity": 90,  "open": 60,  "close": 480, "popularity": 0.9, "staying": 0.5},
 }
 WALK = np.array([
     [0,0,7,27,9,9,8,8,9,5,7,8,1,8,9,3,3,12,7], [0,0,7,27,9,9,8,8,9,5,7,8,1,8,9,3,3,12,7],
