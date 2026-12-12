@@ -34,7 +34,7 @@ p{margin:.4em 0 .8em}.mute{color:var(--mute)}small{font-size:13px}
 .chip.sel{border-color:var(--mint);background:#1f4a52;box-shadow:0 0 0 3px #4fe3c133}
 .chip small{display:block;color:var(--mute);font-size:12px}
 label.q{font-weight:700;margin-top:10px;display:block}
-input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=text],textarea{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .panel{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
 .hud{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#150f33ee;backdrop-filter:blur(6px);padding:8px 2px;margin:-6px 0 0}
@@ -82,6 +82,12 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
   <div id="stratWrap" hidden>
     <label class="q">How did you pick the next pub?</label>
     <div class="chips" id="cStrat"></div>
+    <div id="timesWrap" hidden>
+      <label class="q">How many times have you gone par?</label>
+      <div class="chips" id="cTimes"></div>
+    </div>
+    <label class="q" for="stratText">Describe your strategy in your own words <span class="mute">(optional)</span></label>
+    <textarea id="stratText" rows="3" maxlength="600" placeholder="e.g. started at Gasquen, did the 19:00 pubs first, skipped queues over 20 min…"></textarea>
   </div>
   <p class="err" id="profErr" role="alert"></p>
   <button class="btn wide" id="bProfile">Next</button>
@@ -290,6 +296,9 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 .stwrap .pic svg{filter:saturate(.15) brightness(.9)}
 .st-shut .pic{filter:grayscale(1) brightness(.7)}
 .tour{position:fixed;inset:0;z-index:60}
+.tour.hands{pointer-events:none}.tour.hands .tour-card{pointer-events:auto}
+.tour-try{background:#ff5fa222;border:1px dashed var(--crew);border-radius:10px;padding:8px 10px;font-weight:600}
+.tour-try.ok{background:#3ce09a22;border-color:var(--mint);color:var(--mint)}
 .tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #000b;border:3px solid var(--crew);pointer-events:none;transition:all .2s}
 .tour-dim{position:fixed;inset:0;background:#000b}
 .tour-card{position:fixed;left:50%;transform:translateX(-50%);top:30%;width:min(92vw,420px);background:#231a50;border:2px solid var(--crew);border-radius:18px;padding:16px;box-shadow:0 10px 30px #000a}
@@ -297,10 +306,21 @@ input[type=text]{font:16px Rubik,sans-serif;width:100%;padding:12px 14px;border-
 .tour-step{font-size:13px;color:var(--crew);font-weight:700}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin:6px 0 10px}
 .kv span:nth-child(odd){color:var(--mute)}
+.kv.rows{display:block}.kv.rows>div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:2px 0}
+.tagrow{display:inline-block}
 .tag{display:inline-block;background:#ffffff14;border-radius:8px;padding:2px 8px;font-size:13px;margin-right:4px}
 .tag.own{background:var(--mint);color:#10302a}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.totc{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.totc:hover,.totc:focus-visible{border-color:var(--crew)}
+.totc .pic.small{margin:0 0 4px;max-height:110px}.totc b{font-size:16px}
+.cmpbar .gmk{position:absolute;top:-4px;bottom:-4px;width:0;border-left:3px dashed #ffd23f}
+.cmpbar.hasg+.cmpscale{margin-top:38px}
+.cmpbar .gmk span.r{transform:translateX(-100%)}.cmpbar .gmk span.l{transform:none}
+.cmpbar .gmk span{position:absolute;bottom:-30px;transform:translateX(-50%);font-size:12px;color:#ffd23f;white-space:nowrap}
+.gres{background:#ffd23f1a;border-radius:10px;padding:8px 10px}
 .qviz{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
-.qviz i{width:9px;height:9px;border-radius:50%;background:var(--lilac)}.qviz i.me{background:var(--mint);width:13px;height:13px}
+.qviz i{width:9px;height:9px;border-radius:50%;background:var(--lilac)}.qviz i.me{background:var(--mint);width:13px;height:13px}.qviz i.me.crew{background:var(--crew)}
 .qkey{font-size:13px;color:var(--mute)}
 </style>
 <div id="sheetRoot"></div>
@@ -992,11 +1012,28 @@ const CONFIG = {
   PAR_MIN_STAY: 15,            // Par Challenge: min minutes inside every pub, the first one included (players may stay longer)
   MIN_STAY: 15,                // everyone needs at least this long inside a pub to get a drink
   MAX_QUEUE: 70,               // no queue is ever longer than this (minutes): nobody's d goes above it
-  AGENT_TYPES: {               // pop = weight on popularity, own = weight on own section's pub
-    "First timers": {pop_average:6,  pop_std:1, own_average:13, own_std:5, d_average:15, d_std:8,  arrival_average:90, arrival_std:25, leaves_average:330, leaves_std:90, stay_average:100, stay_std:30, share:0.23},
-    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:360, leaves_std:60, stay_average:65,  stay_std:10, share:0.30},
-    "Loyalists":    {pop_average:6,  pop_std:2, own_average:31, own_std:5, d_average:30, d_std:15, arrival_average:30, arrival_std:15, leaves_average:540, leaves_std:60, stay_average:140, stay_std:15, share:0.14},
-    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:370, leaves_std:90, stay_average:35,  stay_std:20, share:0.34}
+  EARLY_QUEUE_SHARE: 0.5,      // normal crawl: waiting outside a pub before it opens. When the doors open you are behind
+                               // this share of the line the pub usually has in its first half hour (0 = first in line)
+
+  /* ---- AGENT TYPES ------------------------------------------------------------------------------
+     The groups of pub-crawlers in the model. Everything in the game uses this list: the crowd in the
+     Par Challenge, the story's queues, and "which group are you?" at the end.
+     - To change a type: edit its numbers or its "about" text.
+     - To add a type: copy a line, give it a new name, and change the numbers.
+     - To remove a type: delete its line.
+     The shares don't have to add up to 1; the game divides by the total.
+     pop = weight on popularity, own = weight on your own section's pub, d = longest queue (min) you join,
+     arrival / leaves = minutes after 17:00, stay = base minutes inside a pub (times 0.5 + the pub's staying score).
+     about = the text a player sees if this is their group.                                            */
+  AGENT_TYPES: {
+    "First timers": {pop_average:6,  pop_std:1, own_average:13, own_std:5, d_average:15, d_std:8,  arrival_average:90, arrival_std:25, leaves_average:330, leaves_std:90, stay_average:100, stay_std:30, share:0.23,
+                     about: "You show up a bit later, take it easy, stay a long time in each pub, don't like long queues and usually don't walk far. Your own section's pub matters more to you than hype."},
+    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:360, leaves_std:60, stay_average:65,  stay_std:10, share:0.30,
+                     about: "You're there from the very start and go where the action is: the most popular pubs, and you'll happily stand in a long queue to get in."},
+    "Loyalists":    {pop_average:6,  pop_std:2, own_average:31, own_std:5, d_average:30, d_std:15, arrival_average:30, arrival_std:15, leaves_average:540, leaves_std:60, stay_average:140, stay_std:15, share:0.14,
+                     about: "Your section's pub is home. You stay a long time, stay out late, and your own pub beats any hyped place."},
+    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:370, leaves_std:90, stay_average:35,  stay_std:20, share:0.34,
+                     about: "A bit of everything: popular pubs and your own section's pub, short stays, lots of moving around and not too much queueing."}
   },
   SECTIONS: {A:0.052,V:0.087,F:0.079,H:0.083,I:0.052,KfKb:0.028,E:0.060,IT:0.048,K:0.028,M:0.097,D:0.062,Z:0.052,TD:0.030,GS:0.024,Other:0.217},
   PUBS: [
@@ -1033,6 +1070,10 @@ const CONFIG = {
     [7,7,4,29,8,6,1,1,6,3,3,2,5,7,7,5,5,8,0]
   ],
   // Photos: paste an image URL (https://...) and who took it. Empty = the drawn illustration is shown.
+  // Pub photos, the easy way: put a JPG named after the pub in a folder called "photos" next to index.html
+  // (photos/gasquen.jpg, photos/roda-rummet.jpg, photos/12-an.jpg … see photoFile() / SETUP.md for every name).
+  // Pubs without a photo keep their drawing. A url below (https://… or photos/…) overrides the file name.
+  PHOTO_FOLDER: "photos",
   PHOTOS: {
     "Röda rummet":    {url:"", credit:""}, "Sigurd":        {url:"", credit:""}, "Focus":       {url:"", credit:""},
     "12:an":          {url:"", credit:""}, "Golden-I":      {url:"", credit:""}, "Kaos":        {url:"", credit:""},
@@ -1042,7 +1083,7 @@ const CONFIG = {
     "Gasquen":        {url:"", credit:""}, "JA Pripps":     {url:"", credit:""}, "Rotary":      {url:"", credit:""},
     "Café Bulten":    {url:"", credit:""}
   },
-  VERSION: "2026-12-09c"
+  VERSION: "2026-12-12"
 };
 // Positions on the official SP2 pub crawl map (image pixels, 567 x 586) and label side.
 // Kaos, Häks and Globala Punkten are not on that map: their positions are guesses.
@@ -1170,8 +1211,12 @@ function pubArt(j){
     <path d="M90 120 L200 70 L310 120 V230 H90 Z" fill="hsl(${h} 35% 14%)"/><path d="M80 123 L200 66 L320 123" stroke="hsl(${h} 90% 65%)" stroke-width="6" fill="none" stroke-linejoin="round"/>
     ${win}<rect x="178" y="170" width="44" height="60" rx="8" fill="hsl(${h} 95% 60%)"/><circle cx="214" cy="202" r="3" fill="hsl(${h} 35% 14%)"/></svg>`;
 }
+const photoFile = name => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg';
 function pubPic(j, small){
-  const ph = (CONFIG.PHOTOS || {})[P[j].name] || {}, ok = typeof ph.url === 'string' && ph.url.startsWith('https://');
+  const ph0 = (CONFIG.PHOTOS || {})[P[j].name] || {};
+  const own = typeof ph0.url === 'string' && (ph0.url.startsWith('https://') || /^[\w./-]+$/.test(ph0.url)) && !ph0.url.includes('..') && ph0.url;
+  const url = own || (CONFIG.PHOTO_FOLDER && location.protocol !== 'file:' ? CONFIG.PHOTO_FOLDER + '/' + photoFile(P[j].name) : '');
+  const ph = {url, credit: ph0.credit}, ok = !!url;
   return `<div class="pic ${small?'small':''}">${pubArt(j)}${ok ? `<img src="${esc(ph.url)}" alt="${esc(P[j].name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.remove();this.remove()">${ph.credit?`<span class="credit">Photo: ${esc(ph.credit)}</span>`:''}` : ''}</div>`;
 }
 /* ---------------- map ---------------- */
@@ -1261,7 +1306,7 @@ let curHere = 0;   // pub the crew is at, for the "show my crew" button
 const drag = {active: false, pts: new Map(), moved: 0, startPub: null, t0: 0, lastTap: 0, pinch: null};
 (function bindMap(){
   const box = $('mapBox');
-  const hideHint = () => { const h = $('mapHint'); if (h) h.style.opacity = 0; };
+  const hideHint = () => { const h = $('mapHint'); if (h) h.style.opacity = 0; tourSignal('move'); };
   box.addEventListener('pointerdown', e => {
     if (e.target.closest('.mapctl')) return;
     box.setPointerCapture?.(e.pointerId);
@@ -1345,8 +1390,9 @@ function nextPrompt(left, extra = '', after = ''){
    ===================================================================== */
 const S = {
   id: store.get('id', null) || uid(), started: Date.now(),
-  profile: {nickname:'', programme:null, year:null, crawls:null, par_before:null, par_strategy:''},
-  rating: Array(NP).fill(null), stay: Array(NP).fill(null), been: Array(NP).fill(null)
+  profile: {nickname:'', programme:null, year:null, crawls:null, par_before:null, par_strategy:'', par_times:null, par_strategy_text:''},
+  rating: Array(NP).fill(null), stay: Array(NP).fill(null), been: Array(NP).fill(null),
+  guess: Array(NP).fill(null), guessPts: Array(NP).fill(null), crowdPts: 0, tot: []
 };
 store.set('id', S.id);
 
@@ -1366,7 +1412,9 @@ chipGroup($('cProg'), progItems, v => { S.profile.programme = v; checkProfile();
 chipGroup($('cYear'), ['1st','2nd','3rd','4th','5th','6th+','Not a student here'].map(l => ({v:l,l})), v => { S.profile.year = v; checkProfile(); });
 chipGroup($('cCrawls'), [{v:0,l:'0',sub:'first time!'},{v:1,l:'1'},{v:2,l:'2'},{v:3,l:'3'},{v:4,l:'4'},{v:5,l:'5+'}], v => { S.profile.crawls = v; checkProfile(); });
 chipGroup($('cPar'), [{v:'never',l:'Never tried'},{v:'failed',l:"Tried, didn't make it"},{v:'done',l:'Yes, made it!'}], v => {
-  S.profile.par_before = v; $('stratWrap').hidden = v === 'never'; if (v === 'never') S.profile.par_strategy = ''; checkProfile(); });
+  S.profile.par_before = v; $('stratWrap').hidden = v === 'never'; $('timesWrap').hidden = v !== 'done';
+  if (v === 'never') S.profile.par_strategy = ''; if (v !== 'done') S.profile.par_times = null; checkProfile(); });
+chipGroup($('cTimes'), [{v:1,l:'Once'},{v:2,l:'2 times'},{v:3,l:'3 times'},{v:4,l:'4 times'},{v:5,l:'5 or more'}], v => { S.profile.par_times = v; checkProfile(); });
 chipGroup($('cStrat'), [
   {v:'nearest',l:'Nearest pub next'},{v:'closing',l:'Pub closing soonest next'},{v:'leastpop',l:'Least popular first',sub:'short queues'},
   {v:'route',l:'A route planned in advance'},{v:'winged',l:'Followed others / winged it'},{v:'other',l:'Something else'}], v => { S.profile.par_strategy = v; checkProfile(); });
@@ -1380,6 +1428,8 @@ function profileMissing(){
   if (p.crawls === null) m.push('how many pub crawls you have been to');
   if (!p.par_before) m.push('whether you have tried going par');
   else if (p.par_before !== 'never' && !p.par_strategy) m.push('how you picked the next pub when going par');
+  if (p.par_before === 'done' && !p.par_times) m.push('how many times you have gone par');
+  p.par_strategy_text = p.par_before === 'never' ? '' : $('stratText').value.trim().slice(0, 600);
   return m;
 }
 const listText = m => m.length === 1 ? m[0] : m.slice(0, -1).join(', ') + ' and ' + m[m.length-1];
@@ -1401,7 +1451,8 @@ let swOrder = [], swI = 0, revealed = new Set(), STATS = null;
 function startSwipe(){
   swOrder = shuffle([...Array(NP).keys()]).slice(0, N_RATE); swI = 0; revealed = new Set();
   STATS = null;
-  API.stats().then(d => { STATS = d ? d : false; if ($('cmpBox') && revealed.has(swOrder[swI])) renderCompare(swOrder[swI]); }).catch(() => { STATS = false; if ($('cmpBox') && revealed.has(swOrder[swI])) renderCompare(swOrder[swI]); });
+  const after = () => { if (!$('cmpBox')) return; const j = swOrder[swI]; if (revealed.has(j)) renderCompare(j); else renderGuess(j); };
+  API.stats().then(d => { STATS = d ? d : false; after(); }).catch(() => { STATS = false; after(); });
   renderCard();
 }
 const stayLabel = m => (m < 60 ? m + ' min' : (m/60) + ' h') + (m === 180 ? '+' : '');
@@ -1420,15 +1471,34 @@ function renderCard(){
       <div class="rate" id="rRate">${RATE.map((r,i) => `<button class="chip" data-i="${i}"><b>${r.e}</b>${r.l}</button>`).join('')}<button class="chip dk" data-i="dk">🤷 I don't know</button></div>
       <label class="q">If you and your friends got in, how long would you stay during a normal pub crawl (i.e. while not going par)?</label>
       <div class="stays" id="rStay">${STAYS.map(m => `<button class="chip" data-m="${m}">${stayLabel(m)}</button>`).join('')}</div>
+      <div id="guessBox"></div>
       <div id="cmpBox"></div>
     </div></div>`;
   const changed = () => { revealed.delete(j); $('cmpBox').innerHTML = ''; renderCardSel(j); if ($('swErr').textContent) $('swErr').textContent = cardMissing(j).length ? 'Still missing: ' + listText(cardMissing(j)) + '.' : ''; };
   $('rRate').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.rating[j] = b.dataset.i === 'dk' ? DK : RATE[+b.dataset.i].v; changed(); };
   $('rStay').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.stay[j] = +b.dataset.m; changed(); };
   $('rBeen').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.been[j] = +b.dataset.b; changed(); };
+  renderGuess(j);
   $('bSwBack').disabled = swI === 0;
   $('swErr').textContent = '';
   renderCardSel(j); if (revealed.has(j)) renderCompare(j); bindDrag();
+}
+// Guess the crowd: only when there are other people's ratings to compare with. Optional, and points count once per pub.
+const crowdOf = j => STATS && STATS[P[j].name] && STATS[P[j].name].n ? STATS[P[j].name] : null;
+function renderGuess(j){
+  const box = $('guessBox'); if (!box) return;
+  if (!crowdOf(j)){ box.innerHTML = ''; return; }
+  const locked = S.guessPts[j] !== null;
+  box.innerHTML = `<div class="guess"><label class="q">🎯 Guess the crowd <span class="mute">(optional)</span></label>
+    <p class="mute" style="margin:0 0 6px">What do you think everyone else gave ${esc(P[j].name)} on average? Closer guess = more points.</p>
+    <div class="rate" id="rGuess">${RATE.map((r,i) => `<button class="chip ${S.guess[j] === r.v ? 'sel' : ''}" data-i="${i}" ${locked ? 'disabled' : ''}><b>${r.e}</b>${r.l}</button>`).join('')}</div>
+    ${S.crowdPts ? `<p class="mute" style="margin:6px 0 0">Crowd sense so far: <b>${S.crowdPts} points</b></p>` : ''}</div>`;
+  if (!locked) $('rGuess').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.guess[j] = RATE[+b.dataset.i].v; renderGuess(j); };
+}
+function scoreGuess(j){   // called when the comparison is shown for the first time
+  const st = crowdOf(j); if (!st || S.guess[j] === null || S.guessPts[j] !== null) return;
+  S.guessPts[j] = Math.max(0, Math.round(100 - 200*Math.abs(S.guess[j] - st.mean))); S.crowdPts += S.guessPts[j];
+  renderGuess(j);
 }
 function renderCardSel(j){
   $('rRate').querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.i === 'dk' ? S.rating[j] === DK : S.rating[j] === RATE[+c.dataset.i].v));
@@ -1453,18 +1523,22 @@ function renderCompare(j){
   const pct = v => (Math.max(0, Math.min(1, v))*100).toFixed(1) + '%';
   const sd = st.n > 1 ? st.sd : 0, lo = Math.max(0, st.mean - sd), hi = Math.min(1, st.mean + sd);
   const you = mine === DK ? '' : `<div class="you" style="left:${pct(mine)}"><span>You</span></div>`;
+  const g = S.guess[j], gp = S.guessPts[j];
+  const guessMk = g === null ? '' : `<div class="gmk" style="left:${pct(g)}"><span class="${g > .8 ? 'r' : g < .2 ? 'l' : ''}">Your guess</span></div>`;
+  const guessTxt = gp === null ? '' : `<p class="gres">🎯 <b>+${gp} points</b> for your guess. ${gp >= 85 ? 'Spot on!' : gp >= 60 ? 'Close!' : gp >= 30 ? 'Not bad.' : 'The crowd surprised you!'} Crowd sense: <b>${S.crowdPts}</b></p>`;
   const diff = mine === DK ? `You don't know it, and that's fine.` :
     (Math.abs(mine - st.mean) <= Math.max(0.12, sd/2) ? 'You agree with most people.' : mine > st.mean ? 'You like it more than most people do.' : 'You like it less than most people do.');
   box.innerHTML = `<div class="cmp"><h4>How everyone else rated ${esc(P[j].name)}</h4>
-    <div class="cmpbar"><div class="track"></div><div class="band" style="left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)})"></div><div class="mean" style="left:${pct(st.mean)}"><span>average</span></div>${you}</div>
+    <div class="cmpbar ${g === null ? '' : 'hasg'}"><div class="track"></div><div class="band" style="left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)})"></div><div class="mean" style="left:${pct(st.mean)}"><span>average</span></div>${you}${guessMk}</div>
     <div class="cmpscale">${RATE.map(r => `<span>${r.e}</span>`).join('')}</div>
-    <p>Average: <b>${ratingWord(st.mean).l}</b> (${st.mean.toFixed(2)} ± ${sd.toFixed(2)} on a 0–1 scale, ${st.n} rating${st.n === 1 ? '' : 's'}). The light band is ± one standard deviation. ${diff}</p></div>`;
+    <p>Average: <b>${ratingWord(st.mean).l}</b> (${st.mean.toFixed(2)} ± ${sd.toFixed(2)} on a 0–1 scale, ${st.n} rating${st.n === 1 ? '' : 's'}). The light band is ± one standard deviation. ${diff}</p>${guessTxt}</div>`;
 }
 async function swNext(){
   const j = swOrder[swI], m = cardMissing(j);
   if (m.length){ showErr('swErr', 'Please choose ' + listText(m) + '.'); return false; }
   $('swErr').textContent = '';
-  if (!revealed.has(j)){ revealed.add(j); renderCompare(j); renderCardSel(j); $('cmpBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return false; }
+  if (!revealed.has(j)){ revealed.add(j); scoreGuess(j); renderCompare(j); renderCardSel(j); $('cmpBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return false; }
+  if ((swI + 1) % 2 === 0) await thisOrThat();
   if (swI < swOrder.length-1){ swI++; renderCard(); window.scrollTo(0,0); return true; }
   // offer more pubs
   const left = [...Array(NP).keys()].filter(k => !swOrder.includes(k));
@@ -1474,6 +1548,25 @@ async function swNext(){
     if (more){ swOrder = swOrder.concat(shuffle(left).slice(0, 5)); swI++; renderCard(); window.scrollTo(0,0); return true; }
   }
   $('swBar').style.width = '100%'; show('s-crew'); return true;
+}
+// This or that: two random pubs, pick the one you'd rather go to. Then see what the ratings say.
+async function thisOrThat(){
+  const used = new Set(S.tot.flatMap(x => [x.a, x.b]));
+  let pool = shuffle([...Array(NP).keys()].filter(k => !used.has(P[k].name))); if (pool.length < 2) pool = shuffle([...Array(NP).keys()]);
+  const [a, b] = pool;
+  const card = k => `<button class="totc" data-v="${k}">${pubPic(k, true)}<b>${esc(P[k].name)}</b><span class="mute">${P[k].program ? esc(P[k].program) + ' section' : 'Open to all'}</span></button>`;
+  const pick = await sheet(`<h3>This or that? ⚡</h3><p>Quick: which pub would you rather go to tonight?</p>
+    <div class="tot">${card(a)}${card(b)}</div><div class="opts"><button class="btn ghost" data-v="-1">Can't decide</button></div>`, {dismiss: false});
+  S.tot.push({a: P[a].name, b: P[b].name, pick: pick === -1 ? '' : P[pick].name, t: Date.now() - S.started});
+  if (pick === -1) return;
+  const sa = crowdOf(a), sb = crowdOf(b), other = pick === a ? b : a;
+  let msg;
+  if (!sa || !sb) msg = `You picked <b>${esc(P[pick].name)}</b>. Not enough ratings yet to see what everyone else thinks. Your pick helps!`;
+  else { const sp = pick === a ? sa : sb, so = pick === a ? sb : sa;
+    msg = Math.abs(sp.mean - so.mean) < 0.05 ? `You picked <b>${esc(P[pick].name)}</b>. The crowd can't decide either: they rate the two almost the same.`
+      : sp.mean > so.mean ? `You picked <b>${esc(P[pick].name)}</b>, and so does the crowd: it's rated higher than ${esc(P[other].name)}. 🤝`
+      : `You picked <b>${esc(P[pick].name)}</b>, but the crowd rates <b>${esc(P[other].name)}</b> higher. Bold choice! 👀`; }
+  await ask('This or that?', `<p>${msg}</p>`, [{v: 1, l: 'Back to rating'}]);
 }
 $('bSwNext').onclick = swNext;
 $('bSwBack').onclick = () => { if (swI > 0){ swI--; renderCard(); } };
@@ -1504,7 +1597,6 @@ const FLAVOUR = [
 ];
 let ST = null;
 function storyStatus(j){
-  if (ST.rejected.has(j)) return 'rej';
   const t = CL.mode === 'story' ? CL.t : ST.t;
   if (isOpen(j, t)) return 'open';
   return P[j].open > t ? 'soon' : 'closed';
@@ -1523,24 +1615,55 @@ function statusPic(j, t){
   return `<div class="stwrap ${cls}">${pubPic(j, true)}<span class="stlabel">${label}</span></div>`;
 }
 let storyPick = null;
+const recentQueue = j => ST.lastQ && ST.lastQ.pub === j && ST.t - ST.lastQ.t <= 15;
+function storyReach(j){   // can the crew go to pub j now? -> '' or the reason why not
+  const arr = ST.t + W[ST.here][j], p = P[j];
+  if (j === ST.here && ST.inPub === j) return 'You are already here. Pick another pub (you can come back later).';
+  if (ST.t >= p.close) return 'It has closed for the night.';
+  if (Math.max(arr, p.open) + CONFIG.MIN_STAY > p.close) return `It closes at ${clockOf(p.close)}, so there wouldn't be ${CONFIG.MIN_STAY} minutes left to get a drink once you're there.`;
+  return '';
+}
 async function storyTap(j){
-  if (!storyPick) return;
+  if (!storyPick){ if (TOUR.on) tourPubSheet(j); return; }
   const p = P[j], w = W[ST.here][j], own = p.program === S.profile.programme, arr = ST.t + w;
-  let note = '', ok = true;
-  const justHere = j === ST.here && ST.visited.has(j);
-  if (justHere){ note = 'You are already here. Pick another pub (you can come back later).'; ok = false; }
-  else if (ST.rejected.has(j)){ note = 'You just walked away from that queue. Try somewhere else for now.'; ok = false; }
-  else if (!isOpen(j, ST.t)){ note = P[j].open > ST.t ? `It doesn't open until ${clockOf(P[j].open)}.` : 'It has closed for the night.'; ok = false; }
-  else if (arr + CONFIG.MIN_STAY > P[j].close){ note = `It closes at ${clockOf(P[j].close)}, so there wouldn't be ${CONFIG.MIN_STAY} minutes left to get a drink once you're there.`; ok = false; }
-  else if (ST.visited.has(j)) note = "You've been here earlier tonight. Going back is fine!";
-  const r = S.rating[j], re = r === null ? '' : RATE.find(x => x.v === r);
-  const v = await sheet(`${statusPic(j, ST.t)}<h3>${esc(p.name)}</h3><div class="where">📍 ${esc(p.where)}</div>
-    <div>${p.program ? `<span class="tag ${own?'own':''}">${own?'Your section pub · ':''}${esc(p.program)}</span>` : '<span class="tag">Open to all</span>'}${re?`<span class="tag">You rated it ${re.e} ${re.l}</span>`:''}</div>
-    <div class="kv"><span>Walk</span><span>${w === 0 ? 'You are right here' : (j === 3 || ST.here === 3 ? `${w} min by tram 10` : `${w} min`)}</span>
-    <span>Open</span><span>${hours(j)}</span><span>You'd arrive</span><span>${clockOf(arr)}</span></div>
-    ${note ? `<p class="${ok ? '' : 'err'}">${esc(note)}</p>` : ''}
-    <div class="opts"><button class="btn ghost" data-v="null">Back to map</button><button class="btn" data-v="${j}" ${ok?'':'disabled'}>Go here</button></div>`);
+  let note = storyReach(j), ok = !note;
+  if (ok){
+    if (recentQueue(j)) note = `You just walked away from the queue here. You can still go back and join it (about ${dur(ST.lastQ.wait)}).`;
+    else if (arr < p.open) note = `Not open yet. You can walk there and wait outside until ${clockOf(p.open)}. Others will be waiting too, so there will be a line when the doors open.`;
+    else if (ST.visited.has(j)) note = "You've been here earlier tonight. Going back is fine!";
+  }
+  const v = await sheet(storyCard(j, note, ok));
   if (v !== null && storyPick){ const f = storyPick; storyPick = null; f(v); }
+}
+// the pub card in the normal crawl (the ids are what the tour points at)
+function storyCard(j, note, ok, tour){
+  const p = P[j], w = W[ST.here][j], own = p.program === S.profile.programme, arr = ST.t + w;
+  const r = S.rating[j], re = r === null || r === undefined || r === DK ? '' : RATE.find(x => x.v === r);
+  return `<div id="tFrame">${statusPic(j, ST.t)}</div><h3>${esc(p.name)}</h3><div class="where">📍 ${esc(p.where)}</div>
+    <div id="tTag" class="tagrow">${p.program ? `<span class="tag ${own?'own':''}">${own?'Your section pub · ':''}${esc(p.program)}</span>` : '<span class="tag">Open to all</span>'}${re?`<span class="tag">You rated it ${re.e} ${re.l}</span>`:''}</div>
+    <div class="kv rows"><div id="tWalk"><span>Walk</span><span>${w === 0 ? 'You are right here' : (j === 3 || ST.here === 3 ? `${w} min by tram 10` : `${w} min`)}</span></div>
+    <div id="tOpen"><span>Open</span><span>${hours(j)}</span></div><div id="tArr"><span>You'd arrive</span><span>${clockOf(arr)}</span></div></div>
+    ${note ? `<p class="${ok ? '' : 'err'}">${esc(note)}</p>` : ''}
+    <div class="opts"><button class="btn ghost" data-v="null" ${tour ? 'disabled' : ''}>Back to map</button><button class="btn" id="tGo" data-v="${j}" ${ok?'':'disabled'}>Go here</button></div>`;
+}
+// the same card during the tour: Go here walks the crew there so you see the clock move; it's all reset afterwards
+async function tourPubSheet(j){
+  if (TOUR.sheetOpen || TOUR.want !== 'pubtap') return; TOUR.sheetOpen = true; tourSignal('pubtap', j);
+  const v = await sheet(storyCard(j, '', true, true), {dismiss: false});
+  TOUR.sheetOpen = false;
+  if (v === null) return;
+  const w = W[ST.here][j]; TOUR.demo = {from: ST.here, to: j, w, t0: ST.t};
+  tourSignal('go');
+  await sleep(300);
+  await animateWalk('map', ST.here, j, w, null);
+  ST.t += w; ST.here = j; setClock(ST.t); drawStory(); focusOn('map', j);
+}
+// an example of the queue question you get when you arrive somewhere
+function tourQueueDemo(){
+  const j = P.findIndex(p => p.name === 'Café Bulten'), q = 9;
+  const dots = `<div class="qviz">${'<i></i>'.repeat(q)}<i class="me crew"></i></div><div class="qkey">Each dot is a group of ${G}; the pink one is your crew.</div>`;
+  ask(`21:30 · ${P[j].name} (example)`, `<p>There's a queue: about <b>${people(q)} people</b> ahead of your crew. Judging by how fast people come out, that's roughly <b>25 min</b>.</p>${dots}`,
+    [{v:true,l:'Join the queue'},{v:false,l:'Nope, go somewhere else'}]).then(() => tourSignal('queuedemo'));
 }
 function waitForStoryPick(){ return new Promise(res => storyPick = res); }
 function leaveButton(){
@@ -1552,46 +1675,81 @@ function leaveButton(){
   };
 }
 
-/* ---- guided tour: highlights one thing at a time with a short explanation ---- */
+/* ---- guided tour: highlights one thing at a time. Steps with "wait" are hands-on: the player has to
+   do the thing (move the map, tap a pub, close the pub card) before the tour goes on. ---- */
+const TOUR = {on: false, sheetOpen: false, want: null, done: null};
+function tourSignal(kind, data){ if (TOUR.on && TOUR.want === kind && TOUR.done){ const f = TOUR.done; TOUR.done = null; f(data); } }
 async function runTour(steps){
+  TOUR.on = true;
   for (let i = 0; i < steps.length; i++){
-    const st = steps[i], el = st.el ? document.querySelector(st.el) : null;
-    if (el) el.scrollIntoView({block: 'center', behavior: 'instant'});
+    const st = steps[i];
+    const find = () => st.el ? document.querySelector(st.el) : null;
+    if (st.show){ st.show(); await sleep(350); }
+    const el0 = find(); if (el0 && !st.noScroll) el0.scrollIntoView({block: 'center', behavior: 'instant'});
     await sleep(60);
-    const r = el ? el.getBoundingClientRect() : null;
-    const ov = document.createElement('div'); ov.className = 'tour';
-    const pad = 6;
-    ov.innerHTML = `${r ? `<div class="tour-hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+2*pad}px;height:${r.height+2*pad}px"></div>` : '<div class="tour-dim"></div>'}
-      <div class="tour-card" role="dialog" aria-live="polite"><div class="tour-step">How it works · ${i+1} of ${steps.length}</div><h3>${st.title}</h3><p>${st.text}</p>
-      <div class="row"><button class="btn ghost" data-t="skip">Skip tour</button><button class="btn" data-t="next">${i === steps.length-1 ? "Let's play" : 'Next'}</button></div></div>`;
+    const ov = document.createElement('div'); ov.className = 'tour' + (st.wait ? ' hands' : '');
+    const last = i === steps.length-1;
+    ov.innerHTML = `<div class="tour-hole" hidden></div><div class="tour-dim" hidden></div>
+      <div class="tour-card" role="dialog" aria-live="polite"><div class="tour-step">How it works · ${i+1} of ${steps.length}</div><h3>${st.title}</h3><p>${typeof st.text === 'function' ? st.text() : st.text}</p>
+      ${st.wait ? `<p class="tour-try" id="tourTry">👉 ${st.try}</p>` : ''}
+      <div class="row"><button class="btn ghost" data-t="skip">Skip tour</button>${st.wait ? '' : `<button class="btn" data-t="next">${last ? "Let's play" : 'Next'}</button>`}</div></div>`;
     document.body.appendChild(ov);
-    const card = ov.querySelector('.tour-card');
-    if (r){ const below = r.bottom + 12, h = card.offsetHeight;
-      card.style.top = (below + h < innerHeight - 8 ? below : Math.max(8, r.top - h - 12)) + 'px'; }
-    const v = await new Promise(res => ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) res(b.dataset.t); }));
-    ov.remove();
-    if (v === 'skip') break;
+    const hole = ov.querySelector('.tour-hole'), dim = ov.querySelector('.tour-dim'), card = ov.querySelector('.tour-card');
+    let alive = true;
+    const place = () => {   // follow the highlighted thing if the page scrolls or the sheet slides in
+      if (!alive) return;
+      const el = find(), r = el ? el.getBoundingClientRect() : null, pad = 6;
+      if (r && r.width){ hole.hidden = false; dim.hidden = true;
+        Object.assign(hole.style, {left: r.left-pad+'px', top: r.top-pad+'px', width: r.width+2*pad+'px', height: r.height+2*pad+'px'});
+        const ub = st.cardBelow && document.querySelector(st.cardBelow), bottom = ub ? Math.max(r.bottom, ub.getBoundingClientRect().bottom) : r.bottom;
+        const h = card.offsetHeight, below = bottom + 14, above = r.top - h - 14;
+        card.style.top = (below + h < innerHeight - 8 ? below : above > 8 ? above : Math.max(8, innerHeight - h - 8)) + 'px';
+      } else { hole.hidden = true; dim.hidden = !!st.wait; card.style.top = '30%'; }
+      requestAnimationFrame(place);
+    };
+    place();
+    const v = await new Promise(res => {
+      ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) res(b.dataset.t); });
+      if (st.wait){ TOUR.want = st.wait; TOUR.done = async () => { const t = $('tourTry'); if (t){ t.textContent = '✓ Nice!'; t.classList.add('ok'); } await sleep(700); res('next'); }; }
+
+    });
+    alive = false; TOUR.want = null; TOUR.done = null; ov.remove();
+    if (v === 'skip'){ $('sheetRoot').innerHTML = ''; TOUR.sheetOpen = false; break; }
   }
+  TOUR.on = false;
   store.set('tourDone', true);
 }
+const inCard = {noScroll: true};
 const STORY_TOUR = [
   {el: '#mapBox', title: 'The pub crawl map', text: 'All 19 pubs on the real pub crawl map. <b style="color:var(--open)">Green</b> = open now, <b style="color:var(--soon)">orange</b> = opens later, <b>grey ✕</b> = closed. The <b style="color:var(--crew)">pink</b> dot is you and your friends.'},
-  {el: '.mapctl', title: 'Moving around', text: 'Drag the map to move, pinch (or use + and −) to zoom. The target button jumps back to your crew, the corners button shows the whole map.'},
-  {el: '#mapBox', title: 'Tap a pub', text: 'Tap any pub to see whether it is open, its opening hours and how long the walk is. Press <b>Go here</b> to walk there. Walking takes time on the clock.'},
-  {el: '.hud', title: 'The clock', text: 'The evening starts at 17:00 and ends at 03:00. Under the clock you always see the next pub to close.'},
+  {el: '#mapBox', title: 'Moving around', text: 'Drag the map to move, pinch or use <b>+</b> and <b>−</b> to zoom. The target button jumps back to your crew, the corners button shows the whole map.',
+   wait: 'move', try: 'Try it: drag the map, or press + or −.'},
+  {el: '#mapBox', title: 'Tap a pub', text: 'Tap a pub to open its card. It tells you everything you need to decide where to go.', wait: 'pubtap', try: 'Tap a pub a bit away from the pink dot.'},
+  {...inCard, el: '#tFrame', title: 'Open or not?', text: 'The frame tells you at a glance: <b style="color:var(--open)">green</b> = open now, <b style="color:#ff6b6b">red</b> = not open yet (with the time it opens), dark = closed for the night. You can go to a pub that isn\'t open yet and wait outside.'},
+  {...inCard, el: '#tTag', title: 'Whose pub?', text: 'Which section runs the pub. Your own section\'s pub is marked. If you rated the pub earlier, your rating is shown here too.'},
+  {...inCard, el: '#tWalk', title: 'Walking time', text: 'How many minutes it takes your crew to walk there from where you are now.'},
+  {...inCard, el: '#tOpen', title: 'Opening hours', text: 'When the pub opens and closes. Get there in time to have a drink before it closes!'},
+  {...inCard, el: '#tArr', title: 'When you would arrive', text: 'The time on the clock when your crew would get there if you leave now.'},
+  {...inCard, el: '#tGo', title: 'Go here', text: 'Press <b>Go here</b> to walk there. Walking takes time on the clock. (This is just practice: everything is reset before you start.)', wait: 'go', try: 'Press "Go here".'},
+  {el: '#clock', cardBelow: '#nextClose', title: 'The clock', text: () => { const d = TOUR.demo || {w: 0, t0: 0, to: 0};
+     return d.w ? `The walk to <b>${esc(P[d.to].name)}</b> takes <b>${d.w} min</b>, so the clock moves from ${clockOf(d.t0)} to <b>${clockOf(d.t0 + d.w)}</b>. The evening ends at 03:00. Under the clock you always see the next pub to close.`
+                : 'You were already there, so no time passed. Walking somewhere else moves the clock forward. The evening ends at 03:00. Under the clock you always see the next pub to close.'; }},
   {el: '#closing', title: 'Closing times', text: 'This list shows which pubs close next and how long they have left.'},
-  {el: null, title: 'Queues and staying', text: "When you arrive there may be a queue. You see how long it is and decide: join it, or walk on. Once you're inside you choose how long to stay, then pick the next pub. You can go back to a pub you've been to."},
+  {el: '.sheet', noScroll: true, show: tourQueueDemo, title: 'Queues', text: 'When you arrive there may be a queue. You see how many people are ahead and roughly how long it takes, and decide: join it, or walk on. Changed your mind? You can go straight back and join it. Once you\'re inside you choose how long to stay.',
+   wait: 'queuedemo', try: 'This is an example. Press either button.'},
   {el: '#prompt', title: 'Going home', text: 'When your crew wants to go home, press <b>Leave the pub crawl</b>. Then you find out which group of pub-crawlers you are!'}
 ];
 
 async function startStory(){
-  ST = {t:0, here: Math.floor(Math.random()*NP), visited:new Set(), rejected:new Set(), route:[], leave:null, arrival:null,
+  ST = {t:0, here: Math.floor(Math.random()*NP), visited:new Set(), inPub:null, lastQ:null, route:[], leave:null, arrival:null,
         choices:[], queues:[], stays:[], walkMin:0, queueMin:0, endReason: '' };
   ST.route.push(ST.here);
   show('s-map'); drawStory(); focusOn('map', ST.here);
   setPrompt(`<h3>Choose your night</h3><p>Your crew is ready. Play it the way you'd actually do it on a normal pub crawl.</p><button class="btn ghost" id="bLeave" disabled>🏠 Leave the pub crawl</button>`);
   await sleep(500);
+  const home = ST.here; TOUR.demo = null;
   await runTour(STORY_TOUR);
+  ST.here = home; ST.t = 0; setClock(0); drawStory(); focusOn('map', ST.here);   // undo the practice walk
   ST.arrival = await ask('Time to head out', `<p>The pub crawl starts at 17:00. When do you and your crew <b>show up</b>?</p>`,
     [0,30,60,90,120,150,180,240].map(m => ({v:m, l: m === 0 ? '17:00 sharp' : clockOf(m), sub: m === 240 ? 'or later' : ''})));
   ST.t = ST.arrival; ST.route = [ST.here];
@@ -1602,10 +1760,8 @@ async function startStory(){
 async function storyLoop(){
   while (true){
     if (ST.t >= CONFIG.FINISH_TIME - CONFIG.MIN_STAY){ ST.endReason = 'end'; break; }
-    const canGo = j => !ST.rejected.has(j) && !(j === ST.here && ST.visited.has(j)) && isOpen(j, ST.t) && ST.t + W[ST.here][j] + CONFIG.MIN_STAY <= P[j].close;
-    const options = [...Array(NP).keys()].filter(canGo);
+    const options = [...Array(NP).keys()].filter(j => !storyReach(j));
     if (!options.length){
-      if (ST.rejected.size){ ST.rejected.clear(); continue; }
       const later = [...Array(NP).keys()].filter(j => P[j].open > ST.t).map(j => P[j].open);
       if (!later.length){ await ask('Everything is closing', `<p>There's nowhere left to go. Time to head home!</p>`, [{v:1, l:'Go home'}]); ST.endReason = 'all closed'; break; }
       const nt = Math.min(...later);
@@ -1620,36 +1776,48 @@ async function storyLoop(){
     ST.choices.push({t: ST.t, from, chosen: j, options, revisit: ST.visited.has(j)});
     setPrompt(`<h3>Walking to ${esc(P[j].name)}…</h3>`);
     await animateWalk('map', from, j, w, null);
-    ST.t += w; ST.walkMin += w; ST.here = j; ST.route.push(j); drawStory(); focusOn('map', j);
+    ST.t += w; ST.walkMin += w; ST.here = j; ST.inPub = null; ST.route.push(j); drawStory(); focusOn('map', j);
     setPrompt(`<h3>Arriving at ${esc(P[j].name)}…</h3><p>Checking the queue.</p>`);
-    // queue: what the calibrated crowd typically has at this pub at this time
+    // queue: what the calibrated crowd typically has at this pub at this time.
+    // Not open yet: wait outside, then you're behind part of the line the pub has in its first half hour.
     await Promise.all([queueTableReady(), sleep(PAUSE)]);
-    const {q, wait} = storyQueue(j, ST.t);
-    if (q > 0){
-      const est = Math.min(wait, Math.max(0, P[j].close - CONFIG.MIN_STAY - ST.t));
-      const dots = `<div class="qviz">${'<i></i>'.repeat(Math.min(q, 120))}<i class="me"></i></div><div class="qkey">Each dot is a group of ${G}; the pink one is your crew.</div>`;
-      const join = await ask(`${clockOf(ST.t)} · ${P[j].name}`, `<p>There's a queue: about <b>${people(q)} people</b> ahead of your crew. Judging by how fast people come out, that's roughly <b>${dur(est)}</b>.</p>${dots}`,
-        [{v:true,l:'Join the queue'},{v:false,l:'Nope, go somewhere else'}]);
-      ST.queues.push({t: ST.t, pub: j, q, est, joined: join});
-      if (!join){ ST.rejected.add(j); ST.left = {msg: `You walked away from the queue at ${P[j].name}.`, go: 'Go here'}; continue; }
-      setPrompt(`<h3>Queueing at ${esc(P[j].name)}…</h3><p>About ${people(q)} people ahead of your crew.</p><div class="bar"><i id="qBar" style="width:0;transition:width 2.4s linear"></i></div>`);
+    const early = ST.t < P[j].open, waitOpen = early ? P[j].open - ST.t : 0;
+    let Q;
+    if (recentQueue(j)) Q = {q: ST.lastQ.q, wait: ST.lastQ.wait};            // came straight back: the same line
+    else if (early){ const b = storyQueue(j, P[j].open + 15), f = CONFIG.EARLY_QUEUE_SHARE;
+      Q = {q: Math.round(b.q*f), wait: Math.round(b.wait*f)}; if (!Q.q) Q.wait = 0; }
+    else Q = storyQueue(j, ST.t);
+    const {q, wait} = Q;
+    if (q > 0 || early){
+      const est = Math.min(wait, Math.max(0, P[j].close - CONFIG.MIN_STAY - ST.t - waitOpen)), total = waitOpen + est;
+      const dots = q ? `<div class="qviz">${'<i></i>'.repeat(Math.min(q, 120))}<i class="me crew"></i></div><div class="qkey">Each dot is a group of ${G}; the pink one is your crew.</div>` : '';
+      const msg = early
+        ? `<p><b>${esc(P[j].name)}</b> opens at <b>${clockOf(P[j].open)}</b>, in ${dur(waitOpen)}. ${q ? `About <b>${people(q)} people</b> are already waiting outside, so once the doors open it's roughly <b>${dur(est)}</b> more.` : 'Nobody else is waiting yet, so you would be first in.'} Waiting outside takes about <b>${dur(total)}</b> in total.</p>`
+        : `<p>There's a queue: about <b>${people(q)} people</b> ahead of your crew. Judging by how fast people come out, that's roughly <b>${dur(est)}</b>.</p>`;
+      const join = await ask(`${clockOf(ST.t)} · ${P[j].name}`, msg + dots,
+        [{v:true, l: early ? 'Wait outside' : 'Join the queue'},{v:false,l:'Nope, go somewhere else'}]);
+      ST.queues.push({t: ST.t, pub: j, q, est, joined: join, wait_open: waitOpen});
+      if (!join){ ST.lastQ = {pub: j, t: ST.t, q, wait}; ST.left = {msg: `You walked away from ${early ? 'the line outside' : 'the queue at'} ${P[j].name}. You can still go back.`, go: 'Go here'}; continue; }
+      const qms = 2400;
+      setPrompt(`<h3>${early ? 'Waiting outside' : 'Queueing at'} ${esc(P[j].name)}…</h3><p>${early ? `Doors open ${clockOf(P[j].open)}. ` : ''}${q ? `About ${people(q)} people ahead of your crew.` : ''}</p><div class="bar"><i id="qBar" style="width:0;transition:width ${qms/1000}s linear"></i></div>`);
       requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('qBar'); if (b) b.style.width = '100%'; }));
-      await tickClock(ST.t, ST.t + est, 2400);
-      ST.t += est; ST.queueMin += est;
+      await tickClock(ST.t, ST.t + total, qms);
+      ST.t += total; ST.queueMin += total;
       setPrompt(`<h3>You're in at ${esc(P[j].name)}! 🍻</h3>`, true);
     } else {
       ST.queues.push({t: ST.t, pub: j, q: 0, est: 0, joined: true});
       setPrompt(`<h3>No queue at ${esc(P[j].name)}! 🍻</h3><p>Your crew walks straight in.</p>`, true);
     }
     await sleep(PAUSE);
-    ST.visited.add(j); ST.rejected.clear(); drawStory();
+    ST.visited.add(j); ST.lastQ = null; drawStory();
     const fl = FLAVOUR[Math.floor(Math.random()*FLAVOUR.length)].replace('{p}', P[j].name);
     const left = Math.max(CONFIG.MIN_STAY, P[j].close - ST.t);
     const opts = [15,30,45,60,90,120,180].filter(m => m < left).map(m => ({v:m, l: dur(m), sub: m === CONFIG.MIN_STAY ? 'just one drink' : ''}));
     opts.push({v:left, l:'Until it closes', sub: clockOf(ST.t + left)});
     const stay = await ask(`${clockOf(ST.t)} · inside ${P[j].name}`, `<p>${esc(fl)}</p><p><b>How long does your crew stay here?</b></p>`, opts);
     ST.stays.push({t: ST.t, pub: j, min: stay, until_close: stay === left});
-    await tickClock(ST.t, ST.t + stay); ST.t += stay; drawStory();
+    setPrompt(`<h3>Hanging out at ${esc(P[j].name)}…</h3>`, true);
+    await tickClock(ST.t, ST.t + stay); ST.t += stay; ST.inPub = j; drawStory();
     ST.left = {msg: `Your crew has left ${P[j].name}.`, go: 'Go here'};
   }
   ST.leave = ST.t;
@@ -1668,19 +1836,13 @@ async function animateWalk(mapId, from, to, minutes, perMinute){
 }
 
 /* ---- which group are you? Likelihood of everything you did under each agent type in the model ---- */
-const GROUP_TEXT = {
-  "First timers": "You show up a bit later, take it easy, stay a long time in each pub and don't like long queues. Your own section's pub matters more to you than hype.",
-  "Popular": "You're there from the very start and go where the action is: the most popular pubs, and you'll happily stand in a long queue to get in.",
-  "Loyalists": "Your section's pub is home. You stay a long time, stay out late, and your own pub beats any hyped place.",
-  "Balanced": "A bit of everything: popular pubs and your own section's pub, short stays, lots of moving around and not too much queueing."
-};
 const lnPhi = z => { const t = 1/(1+0.2316419*Math.abs(z)), d = 0.3989423*Math.exp(-z*z/2);
   let p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); p = z > 0 ? 1-p : p; return Math.log(Math.max(1e-12, p)); };
 const lnN = (x, m, s) => { s = Math.max(s, 5); const z = (x-m)/s; return -0.5*z*z - Math.log(s); };
 function classify(){
   const own = ownPubOf(S.profile.programme), res = {};
   for (const [name, T] of Object.entries(CONFIG.AGENT_TYPES)){
-    let ll = Math.log(T.share);
+    let ll = Math.log(Math.max(1e-6, T.share || 0));
     ll += lnN(ST.arrival, T.arrival_average, T.arrival_std);
     if (ST.endReason === 'left') ll += lnN(ST.leave, T.leaves_average, T.leaves_std);
     else ll += lnPhi(-(ST.leave - T.leaves_average)/Math.max(5, T.leaves_std));   // stayed till the end: P(leave >= t)
@@ -1688,9 +1850,11 @@ function classify(){
       ll += st.until_close ? lnPhi((base - T.stay_average)/sd) : lnN(base, T.stay_average, sd); }
     for (const q of ST.queues){ if (!(q.est > 0)) continue; const z = (q.est - T.d_average)/Math.max(5, T.d_std);
       ll += q.joined ? lnPhi(-z) : lnPhi(z); }
-    for (const c of ST.choices){   // softmax pub choice, exactly as in the model
-      const tau = CONFIG.RANDOMNESS_SCORE, sc = c.options.map(j => (T.pop_average*P[j].popularity + T.own_average*(j === own ? 1 : 0) - W[c.from][j])/tau);
-      const mx = Math.max(...sc), k = c.options.indexOf(c.chosen);
+    for (const c of ST.choices){   // softmax pub choice, exactly as in the model (which only picks among open pubs)
+      const opts = c.options.filter(j => isOpen(j, c.t));
+      if (!opts.includes(c.chosen)) continue;   // walked to a pub to wait for it to open: not a model choice
+      const tau = CONFIG.RANDOMNESS_SCORE, sc = opts.map(j => (T.pop_average*P[j].popularity + T.own_average*(j === own ? 1 : 0) - W[c.from][j])/tau);
+      const mx = Math.max(...sc), k = opts.indexOf(c.chosen);
       if (k >= 0) ll += sc[k] - mx - Math.log(sc.reduce((a, x) => a + Math.exp(x - mx), 0)); }
     res[name] = ll;
   }
@@ -1712,7 +1876,7 @@ function renderGroup(g){
   const queueTxt = refused.length ? `walked away from ${Math.min(...refused)} min` : joined.length ? `queued up to ${Math.max(...joined)} min` : 'no queues';
   const ownShare = ST.choices.filter(c => c.options.includes(own)).length ? Math.round(100*ST.choices.filter(c => c.chosen === own && c.options.includes(own)).length / ST.choices.filter(c => c.options.includes(own)).length) + '%' : '–';
   const groupStay = Math.round(T.stay_average*1.04);
-  $('sumGroup').innerHTML = `<p class="kick">Your group</p><h3>${esc(g.best)}</h3><p>${esc(GROUP_TEXT[g.best] || '')}</p>
+  $('sumGroup').innerHTML = `<p class="kick">Your group</p><h3>${esc(g.best)}</h3><p>${esc(T.about || '')}</p>
     <table><tr><td class="mute"></td><td class="r mute">You</td><td class="r mute">Typical for the group</td></tr>
     <tr><td>Arrived</td><td class="r">${clockOf(ST.arrival)}</td><td class="r">${clockOf(Math.max(0, T.arrival_average))}</td></tr>
     <tr><td>Went home</td><td class="r">${clockOf(ST.leave)}</td><td class="r">${clockOf(T.leaves_average)}</td></tr>
@@ -1720,7 +1884,7 @@ function renderGroup(g){
     <tr><td>Queues</td><td class="r">${esc(queueTxt)}</td><td class="r">up to ~${Math.round(Math.min(CONFIG.MAX_QUEUE, T.d_average))} min</td></tr>
     <tr><td>Own section's pub</td><td class="r">${ownShare}</td><td class="r">${T.own_average >= 20 ? 'almost always' : T.own_average >= 12 ? 'often' : 'sometimes'}</td></tr></table>
     <div class="gbars">${Object.entries(g.probs).sort((a, b) => b[1]-a[1]).map(([k, v]) => `<div><span>${esc(k)}</span><i style="width:${Math.max(2, v*100)}%"></i><span class="r">${Math.round(v*100)}%</span></div>`).join('')}</div>
-    <p class="mute" style="font-size:13px;margin-top:8px">How well everything you did tonight fits each of the four groups in our model.</p>`;
+    <p class="mute" style="font-size:13px;margin-top:8px">How well everything you did tonight fits each of the ${Object.keys(CONFIG.AGENT_TYPES).length} groups in our model.</p>`;
 }
 async function finishStory(){
   show('s-summary');
@@ -1745,7 +1909,7 @@ async function finishStory(){
 function surveyRow(){
   const p = S.profile, row = {
     id: S.id, version: CONFIG.VERSION, nickname: p.nickname, programme: p.programme, year: p.year, crawls: p.crawls,
-    par_before: p.par_before, par_strategy: p.par_strategy,
+    par_before: p.par_before, par_strategy: p.par_strategy, par_times: p.par_times ?? '', par_strategy_text: p.par_strategy_text || '',
     arrival_min: ST.arrival, leave_min: ST.leave, end_reason: ST.endReason, pubs_visited: ST.visited.size, pub_visits: ST.stays.length,
     group: ST.group ? ST.group.best : '', group_probs: ST.group ? JSON.stringify(ST.group.probs) : '',
     walk_min: ST.walkMin, queue_min: ST.queueMin, duration_s: Math.round((Date.now() - S.started)/1000)
@@ -1754,6 +1918,9 @@ function surveyRow(){
   row.pop_dont_know = JSON.stringify(P.filter((p, j) => S.rating[j] === DK).map(p => p.name));
   row.rated_pubs = JSON.stringify(swOrder);
   row.n_rated = swOrder.length;
+  row.crowd_guess_json = JSON.stringify(P.map((p, j) => S.guessPts[j] === null ? null : {pub: p.name, guess: S.guess[j], points: S.guessPts[j]}).filter(Boolean));
+  row.crowd_points = S.crowdPts;
+  row.this_or_that_json = JSON.stringify(S.tot);
   row.start_pub = ST.route[0];
   row.choices_json = JSON.stringify(ST.choices);
   row.queues_json = JSON.stringify(ST.queues);
@@ -1938,56 +2105,66 @@ const RIVAL = {   // found by searching strategies against this crowd: made par 
   slack: 77,  // ... if the pub still has more than this many minutes of slack
   D: 56       // a pub whose last sensible start is less than D min away jumps to the front
 };
-function rivalTimeline(seed){
-  const STAY = CONFIG.PAR_MIN_STAY, s = makeSim(seed), list = RIVAL.order.map(n => P.findIndex(p => p.name === n));
-  const est = (j, q) => (q+1)*(CONFIG.MIN_STAYING_TIME + CONFIG.STAYING_RANGE*P[j].staying)/P[j].capacity;
-  let here = list[0]; const ev = [], done = new Set(); let guard = 0, finish = -1;
-  while (list.length && guard++ < 300){
-    const t = s.t;
-    if (list.some(j => t + W[here][j] + STAY > P[j].close)) break;
-    let urgent = null, best = 1e9;
-    for (const j of list){ const lat = P[j].close - STAY - W[here][j] - t; if (lat < RIVAL.D && lat < best){ best = lat; urgent = j; } }
-    if (urgent !== null && urgent !== list[0]){ list.splice(list.indexOf(urgent), 1); list.unshift(urgent); }
-    const j = list[0];
-    ev.push({type: 'walk', t, t1: t + W[here][j], from: here, to: j});
-    for (let k = 0; k < W[here][j]; k++) s.step(); here = j;
-    const q = s.queue[j].length, open = s.t >= P[j].open;
-    if (open && !q && s.space(j) > 0) s.enterDirect(j);
-    else { const e0 = (open ? 0 : P[j].open - s.t) + est(j, q), tooLate = s.t + e0 + STAY > P[j].close;
-      if ((e0 > RIVAL.X && P[j].close - s.t - e0 > RIVAL.slack && list.length > 1) || (tooLate && list.length > 1 && j !== urgent)){ list.splice(Math.min(2, list.length-1)+1, 0, list.shift()); continue; }
-      s.joinQueue(j); let a = false; while (true){ const e = s.step(); if (e.admitted){ a = true; break; } if (e.kicked) break; } if (!a) break; }
-    let kicked = false; for (let k = 0; k < STAY; k++) if (s.step().kicked){ kicked = true; break; } if (kicked) break;
-    s.exit(j); done.add(j); list.shift(); ev.push({type: 'done', t: s.t, pub: j, n: done.size});
+/* "Our agent" is deliberately strong. It walks the RIVAL.order route, never queues, and paces itself
+   against the player: it tries to stay RIVAL_LEAD pubs ahead of you, but it never finishes before
+   RIVAL_EARLIEST or after a latest time picked between RIVAL_LATEST_RANGE (minutes after 17:00). */
+const RIVAL_LEAD = 1, RIVAL_EARLIEST = 360, RIVAL_LATEST_RANGE = [470, 488];   // 23:00, and 00:50–01:08
+function rivalPlan(){
+  const STAY = CONFIG.PAR_MIN_STAY, o = RIVAL.order.map(n => P.findIndex(p => p.name === n));
+  const latest = RIVAL_LATEST_RANGE[0] + Math.floor(Math.random()*(RIVAL_LATEST_RANGE[1] - RIVAL_LATEST_RANGE[0] + 1));
+  const E = [], L = [];   // earliest and latest time it can leave each pub on the route
+  o.forEach((j, k) => { const arr = k ? E[k-1] + W[o[k-1]][j] : 0; E[k] = Math.max(arr, P[j].open) + STAY; });
+  E[o.length-1] = Math.max(E[o.length-1], RIVAL_EARLIEST);
+  for (let k = o.length-1; k >= 0; k--){ const j = o[k];
+    L[k] = Math.min(P[j].close, k === o.length-1 ? latest : L[k+1] - STAY - W[j][o[k+1]]); }
+  return {o, E, L, k: 0, phase: 'wait', enter: 0, walkStart: 0, n: 0, finish: -1, t: 0, start: o[0], ok: o.every((_, k) => E[k] <= L[k])};
+}
+function rivalAdvance(t, playerCount){
+  const R = PR && PR.rival; if (!R) return;
+  const STAY = CONFIG.PAR_MIN_STAY;
+  while (R.t < t && R.finish < 0){
+    R.t++;
+    for (let pass = 0; pass < 2 && R.finish < 0; pass++){   // second pass: a 0-minute walk arrives in the same minute
+      const j = R.o[R.k];
+      if (R.phase === 'walk' && R.t >= R.walkStart + W[R.o[R.k-1]][j]) R.phase = 'wait';
+      if (R.phase === 'wait' && R.t >= P[j].open){ R.phase = 'in'; R.enter = R.t; }
+      if (R.phase !== 'in') break;
+      const can = R.t >= R.enter + STAY && R.t >= R.E[R.k], must = R.t >= R.L[R.k], want = R.n < playerCount + RIVAL_LEAD;
+      if (!(can && (must || want))) break;
+      R.n++;
+      if (R.n === R.o.length){ R.finish = R.t; break; }
+      R.k++; R.phase = 'walk'; R.walkStart = R.t;
+    }
   }
-  if (done.size === NP) finish = s.t;
-  return {ev, finish, n: done.size, start: RIVAL.order.length ? P.findIndex(p => p.name === RIVAL.order[0]) : 0};
 }
 function rivalAt(t){
   const R = PR && PR.rival; if (!R) return null;
-  let n = 0, x = POS[R.start][0], y = POS[R.start][1];
-  for (const e of R.ev){
-    if (e.t > t) break;
-    if (e.type === 'done') n = e.n;
-    else { const f = e.t1 > e.t ? Math.min(1, (t - e.t)/(e.t1 - e.t)) : 1;
-      x = POS[e.from][0] + (POS[e.to][0]-POS[e.from][0])*f; y = POS[e.from][1] + (POS[e.to][1]-POS[e.from][1])*f; }
-  }
-  return {n, x, y};
+  rivalAdvance(t, PR.visited.size);
+  const j = R.o[R.k]; let x = POS[j][0], y = POS[j][1];
+  if (R.phase === 'walk'){ const i = R.o[R.k-1], f = Math.min(1, (R.t - R.walkStart)/Math.max(1, W[i][j]));
+    x = POS[i][0] + (POS[j][0]-POS[i][0])*f; y = POS[i][1] + (POS[j][1]-POS[i][1])*f; }
+  return {n: R.n, x, y};
 }
 function updateRival(t){
   const r = rivalAt(t); if (!r) return;
   $('hudB').textContent = `Our agent: ${r.n}/${NP}`;
   const g = $('map').querySelector('#rtok'); if (g) g.setAttribute('transform', `translate(${r.x+6},${r.y+6})`);
 }
+const PAR_TOUR = [
+  {el: '#rtok', show: () => focusOn('map', PR.rival.start), title: 'Our agent', text: 'The <b style="color:#4aa8ff">blue robot</b> is our model\'s par agent. It plays the same night as you, at the same time.'},
+  {el: '#hudB', title: 'Keep an eye on it', text: 'Here you see how many pubs our agent has done so far, and next to it how many you have. Can you keep up?'}
+];
 
 async function startPar(){
   const seed = Math.floor(Math.random()*2**31);
   PR = {seed, sim: makeSim(seed), here: null, visited: new Set(), route: [], log: [], queueMin: 0, walkMin: 0, done: false, failed: '', finish: -1, startedAt: Date.now()};
   show('s-map'); document.querySelector('.rivalLg').hidden = false;
   setPrompt('<h3>Getting the night ready…</h3>'); await sleep(30);
-  PR.rival = rivalTimeline(seed);
+  PR.rival = rivalPlan();
   centreOn(280, 330, matchMedia('(max-width: 600px)').matches ? 400 : MAX_W);
   setPrompt(`<h3>Where do you start?</h3><p>It's 17:00. Tap the pub your crew starts at. That's your first pub: you queue there if needed and stay at least ${CONFIG.PAR_MIN_STAY} minutes.</p><p class="mute"><small>Popularity and staying scores are the model's values. Most pubs open at 19:00; check the hours.</small></p>`);
-  drawPar();
+  drawPar(); updateRival(0);
+  await runTour(PAR_TOUR);
   const start = await waitForParPick();
   PR.here = start; PR.route.push(start); PR.log.push({e:'start', t:0, pub:start});
   PR.first = start;   // go straight into the first pub
@@ -2105,6 +2282,7 @@ async function queueUI(j, q0){
 async function endPar(){
   show('s-parend');
   const head = $('peHead');
+  rivalAdvance(PR.done ? Math.max(PR.finish, PR.sim.t) + 600 : 600, PR.visited.size);   // let it finish its night
   const R = PR.rival || {n: 0, finish: -1};
   const rivalTxt = R.finish >= 0 ? `Our agent went par at ${clockOf(R.finish)}.` : `Our agent reached ${R.n}/19.`;
   const beat = PR.done && (R.finish < 0 || PR.finish < R.finish) ? ' You beat it!' : (!PR.done && PR.visited.size > R.n && R.finish < 0 ? ' You got further than it!' : '');
@@ -2156,7 +2334,7 @@ async function openBoard(){
     tb.innerHTML = rows.length ? rows.map((r,i) => lbRow(r, i, me)).join('') : '<tr><td>No runs yet. Be the first!</td></tr>';
   } catch(e){ tb.innerHTML = '<tr><td>Could not load the leaderboard.</td></tr>'; }
 }
-window.__pcn = {makeSim, CONFIG, tap: j => mapTap && mapTap(j)};   // used by the test scripts only
+window.__pcn = {makeSim, CONFIG, tap: j => mapTap && mapTap(j), st: () => ST, sq: (j, t) => storyQueue(j, t), qt: () => QTAB, setPR: x => { PR = x; }, rivalPlan, rivalAdvance};   // used by the test scripts only
 }
 </script>
 </body>
