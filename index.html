@@ -1033,7 +1033,7 @@ const CONFIG = {
   // who move together, so capacities and queues are counted in groups.
   GROUP_SIZE: 5,
   NUM_AGENTS: 300,             // groups (= 1,500 students), as in model_class.py
-  FRACTION_PAR_GOERS: 0.08,    // share of the crowd that are par agents following a route (model_class.py)
+  FRACTION_PAR_GOERS: 0.08,    // share of the crowd that are par agents, each playing a Par strategy (rules_class_dont_run.py)
   MIN_STAYING_TIME: 15,        // used in the queue wait estimate
   STAYING_RANGE: 100,
   RANDOMNESS_SCORE: 2.0,       // softmax temperature
@@ -1111,7 +1111,7 @@ const CONFIG = {
     "Gasquen":        {url:"", credit:""}, "JA Pripps":     {url:"", credit:""}, "Rotary":      {url:"", credit:""},
     "Café Bulten":    {url:"", credit:""}
   },
-  VERSION: "2026-12-14"
+  VERSION: "2026-12-14b"
 };
 // >>> MODEL QUEUES (made by make_queue_table.py from the model, 200 nights)
 const MODEL_QUEUES = {"runs":200,"pubs":["Röda rummet","Sigurd","Focus","12:an","Golden-I","Kaos","Kajsabaren","Hubben 2.2","Häks","GD Foajén","Basen","Zaloonen","Järnvägsvagnen","Globala Punkten","Wijkanders","Gasquen","JA Pripps","Rotary","Café Bulten"],"wait15":[[null,null,null,null,null,null,null,null,0.6,4.5,8.3,12.5,15.0,16.7,18.4,19.4,18.5,17.3,16.4,15.1,15.0,14.2,13.8,13.2,12.6,11.9,10.6,9.0,9.5,10.2,8.8,6.5,31.7,41.9,33.2,24.6,19.5,15.6,9.1,3.1],[null,null,null,null,null,null,null,null,0.8,9.3,17.1,21.2,23.9,26.6,27.6,27.8,28.1,28.0,27.8,27.2,25.6,24.5,23.8,24.2,23.6,23.2,21.7,18.5,15.2,13.5,11.8,12.3,23.8,29.9,24.2,17.9,13.0,10.1,8.2,4.7],[0.3,5.3,12.2,12.8,12.1,11.4,13.3,14.4,11.6,6.2,3.4,1.5,0.4,0.2,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[0.0,3.1,9.5,2.7,1.7,2.6,1.6,1.1,1.5,1.7,0.8,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.1,0.1,0.0,0.1,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,2.2,0.8,0.2,0.1,0.0,0.0,0.0],[null,null,null,null,null,null,null,null,0.0,0.1,1.8,4.6,6.9,9.4,11.5,12.8,10.7,7.6,13.1,10.9,8.0,7.1,8.1,8.1,7.7,6.4,5.4,4.1,3.6,3.0,2.2,0.8,null,null,null,null,null,null,null,null],[0.0,0.1,3.9,27.4,55.1,49.2,44.9,51.9,53.4,43.3,31.2,20.4,13.2,11.2,12.4,12.7,11.4,9.3,9.1,10.0,9.9,9.0,7.7,7.1,6.4,6.7,6.8,6.3,4.2,2.2,0.9,0.3,null,null,null,null,null,null,null,null],[null,null,0.0,6.7,47.1,45.6,41.3,42.1,43.9,40.2,34.3,28.3,22.9,19.3,17.7,18.1,18.6,18.4,19.3,19.2,19.1,19.6,18.5,16.7,16.5,15.8,15.1,12.9,10.4,8.0,5.9,4.2,20.3,13.3,7.0,1.8,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.3,1.8,8.1,15.3,17.7,14.7,10.7,8.7,7.0,7.3,9.5,13.0,11.0,8.1,6.4,7.1,5.8,4.2,3.3,2.6,2.0,1.4,0.9,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.1,0.3,0.5,1.8,3.1,3.3,2.5,1.1,0.3,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.8,6.7,4.2,2.9,3.2,1.8,0.7,0.2],[null,null,null,null,null,null,null,null,0.0,5.0,4.4,8.4,12.7,15.6,17.9,17.1,17.8,18.7,20.1,21.4,21.3,21.2,19.0,17.5,18.2,18.0,17.7,15.7,13.0,9.9,6.1,2.1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,3.6,16.2,23.6,23.8,24.0,25.7,28.9,30.5,31.2,33.4,37.2,40.8,43.2,41.8,37.5,31.0,25.4,20.4,17.3,15.5,15.0,13.9,10.9,4.7,null,null,null,null,null,null,null,null],[null,null,null,null,2.3,17.1,20.9,25.6,26.1,19.6,14.2,10.8,7.9,6.3,5.7,5.3,5.3,5.6,5.2,4.5,3.5,3.0,2.1,1.6,1.6,2.3,2.0,1.5,0.8,0.3,0.1,0.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.2,0.6,1.3,2.9,3.6,4.2,4.3,4.1,3.5,3.6,3.5,2.5,2.7,2.6,2.3,2.1,1.3,0.6,0.4,0.3,0.1,null,null,null,null,null,null,null,null],[0.0,0.3,1.3,1.7,2.1,1.0,0.1,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.1,0.3,0.1,0.0,0.0,0.0,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.1,1.0,1.4,0.5,1.8,16.3,18.9,13.7,6.2,1.3,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,13.2,58.8,69.2,72.3,73.5,70.2,64.7,60.0,58.0,59.6,59.1,57.7,54.5,49.8,44.3,38.7,35.3,32.1,28.9,26.0,23.2,20.5,16.9,13.7,11.6,9.9,8.2,4.4,null,null,null,null,null,null,null,null]],"queue15":[[null,null,null,null,null,null,null,null,0.0,0.6,1.3,2.1,2.8,2.9,3.1,3.3,3.2,3.0,2.9,2.6,2.7,2.6,2.5,2.1,2.2,2.0,1.8,1.4,1.6,2.0,2.0,1.7,8.4,10.6,8.4,6.6,6.1,5.3,2.9,1.1],[null,null,null,null,null,null,null,null,0.0,0.8,2.2,3.0,3.1,3.3,3.3,3.2,3.2,3.2,3.2,3.1,3.1,3.1,3.2,3.2,3.1,3.1,3.0,2.6,2.3,2.1,2.1,2.9,7.9,10.2,8.8,7.3,5.7,4.2,3.0,2.3],[0.0,0.3,1.5,4.0,5.2,2.4,2.0,2.6,2.5,1.2,0.7,0.4,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[0.0,1.4,8.1,1.4,0.3,0.4,0.2,0.1,0.2,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.6,0.1,0.0,0.0,0.0,0.0,0.0],[null,null,null,null,null,null,null,null,0.0,0.0,0.2,0.7,1.1,1.3,1.6,2.1,1.9,1.3,2.6,2.7,1.6,1.1,1.3,1.4,1.4,1.0,0.7,0.5,0.5,0.4,0.4,0.2,null,null,null,null,null,null,null,null],[0.0,0.0,0.1,2.3,8.1,8.7,7.6,7.7,9.1,8.9,7.8,6.3,4.3,2.7,2.1,2.0,2.1,2.0,2.1,2.3,2.3,2.1,1.6,1.4,1.2,1.3,1.6,1.7,1.3,0.6,0.2,0.1,null,null,null,null,null,null,null,null],[null,null,0.0,0.5,6.4,7.2,7.0,7.0,6.6,5.6,5.2,4.8,4.5,3.9,3.3,3.1,3.2,3.3,3.4,3.3,3.3,3.4,3.3,3.2,3.2,3.1,3.2,3.0,2.6,2.1,1.5,1.2,7.7,4.2,1.7,0.4,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.1,1.4,4.3,5.4,4.4,2.7,1.7,1.1,1.0,1.5,2.7,2.5,1.7,1.1,1.0,0.8,0.6,0.4,0.3,0.3,0.2,0.2,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.2,0.4,0.5,0.4,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7,1.2,0.7,0.6,0.8,0.4,0.2,0.0],[null,null,null,null,null,null,null,null,0.0,0.8,0.7,0.7,1.3,1.5,1.8,1.8,1.7,1.8,1.9,2.2,2.2,2.4,2.5,2.4,2.7,3.1,3.7,4.1,4.0,3.3,2.1,1.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,1.1,2.0,3.8,4.3,4.4,4.5,4.5,4.7,5.0,5.3,6.2,7.2,8.7,10.0,10.5,10.0,8.6,6.6,4.7,3.6,3.4,3.4,3.0,2.1,null,null,null,null,null,null,null,null],[null,null,null,null,0.4,6.2,9.6,10.4,10.8,8.2,5.6,3.8,2.8,2.1,1.7,1.6,1.7,2.1,2.0,1.7,1.2,0.9,0.6,0.4,0.4,0.6,0.7,0.5,0.2,0.1,0.0,0.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.1,0.2,0.4,0.6,0.8,1.0,0.9,0.8,0.8,0.7,0.5,0.6,0.6,0.5,0.5,0.3,0.1,0.1,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.2,0.6,1.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.2,0.1,0.1,3.6,6.2,4.9,2.2,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,4.4,13.7,17.1,17.6,17.5,16.5,15.2,14.3,14.0,14.3,14.6,14.7,14.6,14.6,14.0,12.8,11.6,10.4,9.6,9.3,9.1,8.5,7.2,5.8,4.4,3.4,2.3,1.3,null,null,null,null,null,null,null,null]],"wait60":[[null,null,6.5,17.4,16.8,14.1,11.0,8.7,32.9,11.8],[null,null,12.1,26.5,27.8,24.5,21.8,13.2,24.0,9.0],[7.6,12.8,5.7,0.2,0.0,0.0,null,null,null,null],[3.9,1.7,1.0,0.0,0.0,0.0,null,null,null,null],[null,null,0.0,0.0,0.1,0.0,0.0,0.0,1.0,0.0],[null,null,1.6,10.2,10.6,7.8,5.9,2.4,null,null],[10.0,50.3,37.1,12.4,10.0,8.5,6.5,1.9,null,null],[3.5,44.0,36.7,19.5,18.9,18.5,15.1,7.1,10.6,null],[null,null,2.5,14.6,8.1,9.6,5.1,1.7,null,null],[null,null,0.1,2.2,1.0,0.0,0.0,0.0,4.6,1.5],[null,null,4.4,15.8,19.5,19.8,17.4,7.8,null,null],[null,null,16.8,27.3,35.7,38.4,19.6,11.1,null,null],[null,16.5,17.7,6.3,5.2,2.5,1.9,0.3,null,null],[null,null,0.1,2.1,4.0,3.1,2.1,0.4,null,null],[0.8,0.8,0.0,0.0,0.0,null,null,null,null,null],[null,null,null,0.0,0.0,0.0,0.0,0.0,null,null],[0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null],[0.8,12.7,1.9,0.0,0.0,0.0,0.0,null,null,null],[null,53.4,67.1,58.6,46.8,30.6,18.6,8.5,null,null]]};
@@ -1966,18 +1966,356 @@ $('bToPar').onclick = () => openParIntro();
    CROWD SIMULATION: a JS port of the model (model_class.py, agent_class.py,
    rules_class.py, pub2.py). Same steps in the same order, same equations:
    general agents pick an open pub they haven't visited (softmax of
-   max(0, score)/RANDOMNESS_SCORE) and queue if the estimated wait < d;
-   par agents (FRACTION_PAR_GOERS) follow one of the model's routes,
-   always queue, and stay 15 min.
+   max(0, score)/RANDOMNESS_SCORE) and queue if the estimated wait < d.
+   Par agents (FRACTION_PAR_GOERS) each play one Par strategy from
+   rules_class_dont_run.py (ParBrain below); "our agent" is one of them.
    ===================================================================== */
-// The par agents' routes from rules_class.py (pub numbers as in the model). One is picked at random per agent.
-const PAR_ROUTES = [
-  {first: 3, order: [17,14,16,2,4,8,5,13,15,11,18,7,6,10,12,0,1,9], offset: 1},   // rule_start_at_lindholmen + rule_order_test
-  {order: [3,14,17,16,4,8,2,9,15,12,6,13,5,18,10,11,7,1,0]},                       // rule_order_2
-  {order: [3,14,16,6,2,17,18,11,10,12,13,5,8,15,4,7,9,0,1]},                       // rule_order_3
-  {order: [3,17,16,14,4,5,8,2,13,15,12,18,11,6,10,7,1,0,9]},                       // rule_order_4
-  {order: [6,7,18,16,11,10,3,2,14,4,5,8,17,13,12,15,9,0,1]}                        // rule_order_5
+
+/* ---- PAR AGENTS: the strategies of rules_class_dont_run.py ----------------------------------------
+   Fair play: a par agent knows exactly what the player knows.
+     - the pub cards: opening hours, walking times, capacity, popularity, staying score;
+     - the queue at a pub when it arrives there, and the estimate the game shows (estWait);
+     - its own place in a queue it stands in.
+   It does not see queues at other pubs, the other agents, or the player. It starts the night with a rough
+   guess of the queues made from the pub cards (publicPrior) and learns as it goes: how far off the shown
+   estimate tends to be, the queues it has seen, and (crowd_learner) how crowded the night and each pub are.
+   Like the player it may wait at the door of a pub that opens soon, walk on from a queue, or give up in one.
+   A pub counts once it has been inside for PAR_MIN_STAY minutes, as for the player.                    */
+const PAR = {
+  DRINK: CONFIG.PAR_MIN_STAY,
+  ASSUMED_CROWD: 230,     // starting guess: groups out at the busiest time (a player's assumption, not the crowd's real size)
+  POP_SENSITIVITY: 4,     // how strongly popularity attracts people
+  SHARE_INSIDE: 0.8,      // share of the crowd inside a pub
+  QUEUE_FRACTION: 0.4,    // share of the overflow that queues
+  RAMP: 20,               // minutes for a queue to build up after opening
+  MEMORY_TAU: 40,         // minutes until a queue it saw is mostly forgotten
+  MAX_DOOR_WAIT: 20,      // longest it waits outside a pub that is not open yet
+  DOOR_LATE: 8,           // opening_rush: still counts as "at the door" this late
+  ROLLOUT_WIDTH: 8,       // rollout_planner: next pubs looked at in depth
+  RENEGE_CHECK: 3         // minutes between checks whether to leave a queue
+};
+const PAR_STRATEGIES = ['sheet_route', 'deadline_first', 'rollout_planner', 'opening_rush', 'crowd_learner', 'cluster_sweep'];
+const RIVAL_STRATEGY = 'rollout_planner';   // the strategy "our agent" plays
+// Pub order of the players who finished Par in the spreadsheet (the order they got in), plus rule_order_5.
+const SHEET_ROUTES = [
+  ['Hanna',   [3,14,17,16,4,8,2,9,15,12,6,13,5,18,10,11,7,1,0]],
+  ['Lila',    [3,14,16,6,2,17,18,11,10,12,13,5,8,15,4,7,9,0,1]],
+  ['Elsa',    [3,17,16,14,4,5,8,2,13,15,12,18,11,6,10,7,1,0,9]],
+  ['Hugo',    [3,14,12,17,13,8,5,16,15,9,2,4,7,18,6,10,11,1,0]],
+  ['Test',    [3,17,14,2,16,13,8,5,4,15,12,10,6,7,11,18,1,0,9]],
+  ['Opening', [6,7,18,16,11,10,3,2,14,4,5,8,17,13,12,15,9,0,1]]
 ];
+// How many groups a player would guess are out at minute t: arriving over the first 1.5 h, going home from 23:00.
+function assumedCrowd(t){ return PAR.ASSUMED_CROWD*(t < 90 ? t/90 : t < 360 ? 1 : Math.max(0.25, 1 - 0.75*(t - 360)/240)); }
+// Starting guess of the queue (groups) at every pub and minute, from the pub cards only. unit = the game's
+// estimated minutes per group ahead of you. Same for every par agent, so it is made once.
+let PUBLIC_PRIOR = null;
+function publicPrior(){
+  if (PUBLIC_PRIOR) return PUBLIC_PRIOR;
+  const T = CONFIG.FINISH_TIME + 1, unit = P.map(p => (CONFIG.MIN_STAYING_TIME + CONFIG.STAYING_RANGE*p.staying)/p.capacity);
+  const weight = P.map(p => Math.exp(PAR.POP_SENSITIVITY*p.popularity)*(0.5 + p.staying)), prior = [];
+  for (let t = 0; t < T; t++){
+    const op = P.map(p => p.open <= t && t < p.close);
+    let total = 0; for (let j = 0; j < NP; j++) if (op[j]) total += weight[j];
+    total = Math.max(total, 1e-9);
+    const row = new Array(NP).fill(0);
+    for (let j = 0; j < NP; j++){
+      if (!op[j]) continue;
+      const demand = assumedCrowd(t)*PAR.SHARE_INSIDE*weight[j]/total;
+      let q = Math.max(0, demand - P[j].capacity)*PAR.QUEUE_FRACTION*Math.min(1, Math.max(0, (t - P[j].open)/PAR.RAMP));
+      if (t > 0) q = Math.max(q, prior[t-1][j] - 1/unit[j]);   // a queue can't shrink faster than the pub lets people in
+      row[j] = q;
+    }
+    prior.push(row);
+  }
+  return PUBLIC_PRIOR = {prior, unit};
+}
+// Groups of pubs within `thr` minutes of another pub in the group (single linkage on the walking times).
+function autoClusters(thr = 2){
+  const parent = [...Array(NP).keys()], find = a => { while (parent[a] !== a){ parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  for (let a = 0; a < NP; a++) for (let b = a+1; b < NP; b++) if (Math.min(W[a][b], W[b][a]) <= thr) parent[find(a)] = find(b);
+  const groups = new Map(); for (let a = 0; a < NP; a++){ const r = find(a); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(a); }
+  return [...groups.values()];
+}
+const tupleGt = (a, b) => { for (let i = 0; i < a.length; i++){ if (a[i] > b[i]) return true; if (a[i] < b[i]) return false; } return false; };
+
+class ParBrain {
+  constructor(strategy, R){
+    const pr = publicPrior();
+    this.prior = pr.prior; this.unit = pr.unit; this.T = this.prior.length - 1;
+    this.openT = P.map(p => p.open); this.closeT = P.map(p => p.close); this.deadline = this.closeT.map(c => c - PAR.DRINK);
+    this.visited = new Uint8Array(NP); this.inPub = null; this.finishedAt = -1;
+    this.queues = P.map(() => [0, -1]);          // [minute seen, groups queueing], -1 = never seen
+    this.skipped = new Map();                     // pub -> minute it last walked away from that queue
+    this.target = -1; this.lastRenege = -PAR.RENEGE_CHECK; this.queueStart = 0; this.queueAhead = 0;
+    this.waitFactor = 1; this.crowdScale = 1; this.pubBias = new Array(NP).fill(0); this.learns = false;
+    const U = (a, b) => a + (b - a)*R();          // personal parameters
+    this.patience = U(10, 35); this.skipCooldown = U(30, 60); this.urgencyMargin = U(15, 30);
+    this.saveWeight = U(2, 6); this.saveGamma = U(0.05, 0.3); this.loyalty = U(5, 15);
+    this.strategy = strategy;
+    if (strategy === 'sheet_route'){
+      [this.routeName, this.route] = SHEET_ROUTES[Math.floor(R()*SHEET_ROUTES.length)];
+      this.rules = [this.ruleUrgent, this.ruleFollowRoute]; this.queueRule = this.queuePatience; this.renegeRule = this.renegePatience; this.start = this.route[0];
+    } else if (strategy === 'deadline_first'){
+      this.rules = [this.ruleUrgent, this.ruleDeadlineFirst]; this.queueRule = this.queuePatience; this.renegeRule = this.renegePatience; this.start = 3;
+    } else if (strategy === 'rollout_planner'){
+      this.rules = [this.ruleRolloutPlanner]; this.queueRule = this.queueRollout; this.renegeRule = this.renegeUrgent; this.start = this.bestStart();
+    } else if (strategy === 'opening_rush'){
+      this.doorPlan = this.makeDoorPlan(R);
+      this.rules = [this.ruleUrgent, this.ruleOpeningRush, this.ruleDeadlineFirst]; this.queueRule = this.queuePatience; this.renegeRule = this.renegePatience; this.start = 16;
+    } else if (strategy === 'crowd_learner'){
+      this.learns = true;
+      this.rules = [this.ruleUrgent, this.ruleCrowdLearner]; this.queueRule = this.queueLearned; this.renegeRule = this.renegeUrgent; this.start = 3;
+    } else if (strategy === 'cluster_sweep'){
+      this.clusters = autoClusters(); this.clusterOf = new Array(NP); this.clusters.forEach((g, c) => g.forEach(j => this.clusterOf[j] = c));
+      this.rules = [this.ruleUrgent, this.ruleClusterSweep]; this.queueRule = this.queuePatience; this.renegeRule = this.renegePatience; this.start = 3;
+    } else throw new Error('Unknown par strategy ' + strategy);
+    this.pos = this.start; this.activeQueue = this.queueRule;
+  }
+  makeDoorPlan(R){   // one popular, small pub per opening time after 17:00, to be first at its door
+    const byOpen = new Map();
+    P.forEach((p, j) => { if (p.open > 0 && p.popularity >= 0.6 && p.capacity < 40){ if (!byOpen.has(p.open)) byOpen.set(p.open, []); byOpen.get(p.open).push(j); } });
+    return [...byOpen.keys()].sort((a, b) => a - b).map(o => {
+      const g = byOpen.get(o), w = g.map(j => P[j].popularity/P[j].capacity);
+      let r = R()*w.reduce((s, x) => s + x, 0);
+      for (let i = 0; i < g.length; i++){ r -= w[i]; if (r <= 0) return g[i]; }
+      return g[g.length-1];
+    });
+  }
+
+  /* ---- what it sees and learns ---- */
+  observe(j, q, t){   // arrived at pub j and saw q groups queueing (0 if none)
+    t = Math.min(Math.max(Math.trunc(t), 0), this.T);
+    if (this.learns && t >= this.openT[j]){
+      const guess = this.prior[t][j];
+      if (guess >= 1) this.crowdScale = 0.75*this.crowdScale + 0.25*Math.min(3, Math.max(0.3, q/guess));
+      this.pubBias[j] = 0.5*this.pubBias[j] + 0.5*(q - guess*this.crowdScale);
+    }
+    this.queues[j] = [t, q];
+  }
+  admitted(j, t){     // let in from the queue: how far off was the shown estimate?
+    const waited = t - Math.max(this.queueStart, this.openT[j]), ahead = this.queueAhead;
+    if (ahead < 1) return;
+    const ratio = Math.min(5, Math.max(0.2, waited/((ahead + 1)*this.unit[j])));
+    this.waitFactor = Math.exp(0.7*Math.log(this.waitFactor) + 0.3*Math.log(ratio));
+  }
+  guessed(j, t){ const q = this.prior[t][j]; return this.learns ? Math.max(0, q*this.crowdScale + this.pubBias[j]) : q; }
+  predicted(j, t){    // expected queue at pub j at minute t: the guess, corrected by the last queue seen there
+    t = Math.min(Math.max(Math.trunc(t), 0), this.T);
+    let q = this.guessed(j, t);
+    const [st, sq] = this.queues[j];
+    if (sq >= 0 && st <= t) q += (sq - this.guessed(j, st))*Math.exp(-(t - st)/PAR.MEMORY_TAU);
+    return Math.max(0, q);
+  }
+  waitFor(j, q){ return (q + Math.min(q, 1))*this.unit[j]*this.waitFactor; }   // the shown estimate (q+1)*unit, times what it learned
+  entry(pos, t, j){ const ready = Math.max(t + W[pos][j], this.openT[j]); return ready + this.waitFor(j, this.predicted(j, ready)); }
+  unvisited(){ const out = []; for (let j = 0; j < NP; j++) if (!this.visited[j]) out.push(j); return out; }
+  cooling(j, t){ return this.skipped.has(j) && t - this.skipped.get(j) < this.skipCooldown; }
+  spare(pos, t, j){ return this.deadline[j] - this.entry(pos, t, j); }
+  opensSoon(pos, t, j){ return this.openT[j] - (t + W[pos][j]) <= PAR.MAX_DOOR_WAIT; }
+  go(j, queueRule){ this.target = j; this.activeQueue = queueRule || this.queueRule; return j; }
+  nDone(){ let n = 0; for (const v of this.visited) n += v; return n; }
+
+  /* ---- called by the simulation ---- */
+  enter(j, t){ this.inPub = [j, t]; }
+  settle(t){          // out of the pub again: it counts only after the full PAR.DRINK minutes inside
+    if (!this.inPub) return;
+    const [j, t0] = this.inPub; this.inPub = null;
+    if (t >= t0 + PAR.DRINK){ this.visited[j] = 1; if (this.finishedAt < 0 && this.nDone() === NP) this.finishedAt = t0 + PAR.DRINK; }
+  }
+  choose(t){          // -> pub to walk to, -1 = nothing now, -2 = go home
+    this.settle(t);
+    if (this.nDone() === NP) return -2;
+    for (const rule of this.rules){ const j = rule.call(this, t); if (j >= 0) return j; }
+    const j = this.fallback(t);
+    return j >= 0 ? j : -2;
+  }
+  joinQueue(j, q, t){ const ok = this.activeQueue.call(this, j, q, t);
+    if (ok){ this.queueAhead = q; this.queueStart = t; } else this.skipped.set(j, t); return ok; }
+  joinDoor(j, q, t){ const ok = 0 < this.openT[j] - t && this.openT[j] - t <= PAR.MAX_DOOR_WAIT && this.openT[j] <= this.deadline[j];
+    if (ok){ this.queueAhead = q; this.queueStart = t; } return ok; }
+  renege(place, t){   // standing in the queue at this.pos with `place` groups ahead: leave?
+    if (t - this.lastRenege < PAR.RENEGE_CHECK) return false;
+    this.lastRenege = t;
+    const leave = this.renegeRule.call(this, this.pos, place, t);
+    if (leave) this.skipped.set(this.pos, t);
+    return leave;
+  }
+
+  /* ---- look-ahead ---- */
+  rollout(pos, t, remaining, first = -1, firstEntry = null){   // play the rest of the night through -> [pubs done, finish]
+    const rem = new Uint8Array(NP); for (const j of remaining) rem[j] = 1;
+    let done = 0;
+    if (first >= 0){
+      const e = firstEntry === null ? this.entry(pos, t, first) : firstEntry;
+      if (e > this.deadline[first]) return [-1, Infinity];
+      rem[first] = 0; done = 1; pos = first; t = e + PAR.DRINK;
+    }
+    while (true){
+      let best = -1, bestCost = Infinity, bestEntry = 0;
+      for (let j = 0; j < NP; j++){
+        if (!rem[j]) continue;
+        const e = this.entry(pos, t, j);
+        if (e > this.deadline[j]) continue;
+        const cost = e + this.saveGamma*(this.deadline[j] - e);
+        if (cost < bestCost){ best = j; bestCost = cost; bestEntry = e; }
+      }
+      if (best < 0) break;
+      rem[best] = 0; done++; pos = best; t = bestEntry + PAR.DRINK;
+    }
+    return [done, t];
+  }
+  rolloutValue(pos, t, remaining, first, firstEntry = null){ const [d, f] = this.rollout(pos, t, remaining, first, firstEntry); return [d, -f]; }
+  bestStart(){
+    const all = [...Array(NP).keys()];
+    let best = -1, bv = null;
+    for (const s of all) if (this.openT[s] === 0){ const v = this.rolloutValue(s, 0, all, s, 0); if (best < 0 || tupleGt(v, bv)){ best = s; bv = v; } }
+    return best;
+  }
+
+  /* ---- pub rules: return a pub, or -1 to pass to the next rule ---- */
+  ruleUrgent(t){      // the pub with the least spare time, if that is below its margin
+    let best = -1, bs = Infinity;
+    for (const j of this.unvisited()){ const s = this.spare(this.pos, t, j); if (s >= 0 && s <= this.urgencyMargin && s < bs){ best = j; bs = s; } }
+    return best < 0 ? -1 : this.go(best, this.queueIfInTime);
+  }
+  ruleFollowRoute(t){ // next pub of its spreadsheet route that it can make, is open (soon) and wasn't skipped lately
+    const pos = this.pos;
+    for (const j of this.route){
+      if (this.visited[j] || this.spare(pos, t, j) < 0 || this.cooling(j, t) || !this.opensSoon(pos, t, j)) continue;
+      return this.go(j);
+    }
+    let best = -1, be = Infinity;
+    for (const j of this.unvisited()) if (this.spare(pos, t, j) >= 0 && this.opensSoon(pos, t, j)){ const e = this.entry(pos, t, j); if (e < be){ best = j; be = e; } }
+    return best < 0 ? -1 : this.go(best);
+  }
+  ruleDeadlineFirst(t){   // least spare time first when it is tight, else soonest in, saving late pubs for last
+    const pos = this.pos, opts = [];
+    for (const j of this.unvisited()){
+      const e = this.entry(pos, t, j), s = this.deadline[j] - e;
+      if (s < 0 || this.cooling(j, t) || !this.opensSoon(pos, t, j)) continue;
+      opts.push([j, e, s]);
+    }
+    if (!opts.length) return -1;
+    let best = null;
+    for (const o of opts) if (o[2] <= 2*this.urgencyMargin && (!best || o[2] < best[2])) best = o;
+    if (best) return this.go(best[0]);
+    let bc = Infinity;
+    for (const o of opts){ const c = (o[1] - t) + this.saveWeight*Math.min(o[2], 240)/60; if (c < bc){ bc = c; best = o; } }
+    return this.go(best[0]);
+  }
+  ruleRolloutPlanner(t){  // the next pub that gives the best rolled-out night
+    const pos = this.pos, remaining = this.unvisited(), opts = [];
+    for (const j of remaining){ const e = this.entry(pos, t, j); if (e <= this.deadline[j]) opts.push([e, this.deadline[j] - e, j]); }
+    if (!opts.length) return -1;
+    const soonest = [...opts].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).slice(0, PAR.ROLLOUT_WIDTH);
+    const tightest = [...opts].sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, 2);
+    const cands = [...new Set([...soonest, ...tightest].map(o => o[2]))].sort((a, b) => a - b);
+    let best = -1, bv = null;
+    for (const j of cands){ const v = [...this.rolloutValue(pos, t, remaining, j), -this.entry(pos, t, j)]; if (best < 0 || tupleGt(v, bv)){ best = j; bv = v; } }
+    return this.go(best);
+  }
+  ruleOpeningRush(t){     // be at the door of the next pub in its door plan when it opens; fill the gap nearby
+    const pos = this.pos;
+    for (const j of this.doorPlan){
+      if (this.visited[j] || t > this.openT[j] + PAR.DOOR_LATE) continue;
+      if (t + W[pos][j] >= this.openT[j] - 2) return this.go(j);
+      let best = -1, be = Infinity;
+      for (const k of this.unvisited()){
+        if (this.doorPlan.includes(k)) continue;
+        const e = this.entry(pos, t, k);
+        if (e > this.deadline[k]) continue;
+        if (e + PAR.DRINK + W[k][j] <= this.openT[j] + 2 && e < be){ best = k; be = e; }
+      }
+      return this.go(best < 0 ? j : best);
+    }
+    return -1;
+  }
+  ruleCrowdLearner(t){    // least spare time when tight, else smallest walk + learned wait, saving late pubs
+    const pos = this.pos;
+    let best = -1, bc = Infinity, tight = -1, ts = Infinity;
+    for (const j of this.unvisited()){
+      const e = this.entry(pos, t, j), s = this.deadline[j] - e;
+      if (s < 0 || this.cooling(j, t) || !this.opensSoon(pos, t, j)) continue;
+      if (s <= 2*this.urgencyMargin && s < ts){ tight = j; ts = s; }
+      const c = (e - t) + this.saveWeight*Math.min(s, 240)/60;
+      if (c < bc){ best = j; bc = c; }
+    }
+    if (tight >= 0) return this.go(tight);
+    return best < 0 ? -1 : this.go(best);
+  }
+  ruleClusterSweep(t){    // finish the group of nearby pubs it is in, then the closest, most urgent group
+    const pos = this.pos;
+    const options = g => { const out = [];
+      for (const j of g){ if (this.visited[j] || this.cooling(j, t) || !this.opensSoon(pos, t, j)) continue;
+        const e = this.entry(pos, t, j); if (e <= this.deadline[j]) out.push([e, j]); }
+      return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+    const here = options(this.clusters[this.clusterOf[pos]]);
+    if (here.length) return this.go(here[0][1]);
+    let best = -1, bc = Infinity;
+    for (const g of this.clusters){
+      const o = options(g); if (!o.length) continue;
+      const earliest = Math.min(...g.filter(j => !this.visited[j]).map(j => this.deadline[j]));
+      const c = (o[0][0] - t) + this.saveWeight*(earliest - t)/60 - 3*o.length;
+      if (c < bc){ best = o[0][1]; bc = c; }
+    }
+    return best < 0 ? -1 : this.go(best);
+  }
+  fallback(t){            // nothing fits: any pub it could still make if the queue is short
+    const pos = this.pos;
+    let best = -1, be = Infinity;
+    for (const j of this.unvisited()) if (Math.max(t + W[pos][j], this.openT[j]) <= this.deadline[j]){ const e = this.entry(pos, t, j); if (e < be){ best = j; be = e; } }
+    return best < 0 ? -1 : this.go(best, this.queueIfInTime);
+  }
+
+  /* ---- queue rules: true = join ---- */
+  queueIfInTime(j, q, t){ return t + this.waitFor(j, q) <= this.deadline[j]; }
+  lastChance(j, t, wait){ return this.deadline[j] - (t + wait) < this.skipCooldown; }
+  hasAlternative(j, t){
+    for (const k of this.unvisited()){ if (k === j || this.cooling(k, t) || !this.opensSoon(j, t, k)) continue; if (this.spare(j, t, k) >= 0) return true; }
+    return false;
+  }
+  queuePatience(j, q, t){
+    const wait = this.waitFor(j, q);
+    if (t + wait > this.deadline[j]) return false;
+    if (wait <= this.patience || this.lastChance(j, t, wait)) return true;
+    return !this.hasAlternative(j, t);
+  }
+  queueRollout(j, q, t){  // join if the rolled-out night is as good as with the best other next pub (10 min margin)
+    const wait = this.waitFor(j, q);
+    if (t + wait > this.deadline[j]) return false;
+    if (wait <= 3) return true;
+    const remaining = this.unvisited(), join = this.rolloutValue(j, t, remaining, j, t + wait);
+    const others = remaining.filter(k => k !== j).map(k => [this.entry(j, t, k), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, PAR.ROLLOUT_WIDTH >> 1);
+    for (const [, k] of others){ const [d, nf] = this.rolloutValue(j, t, remaining, k); if (d > join[0] || (d === join[0] && -nf < -join[1] - 10)) return false; }
+    return true;
+  }
+  queueLearned(j, q, t){  // join unless another pub is clearly quicker, by what it has learned
+    const wait = this.waitFor(j, q);
+    if (t + wait > this.deadline[j]) return false;
+    if (wait <= this.patience || this.lastChance(j, t, wait)) return true;
+    let bestAlt = Infinity;
+    for (const k of this.unvisited()){ if (k === j || !this.opensSoon(j, t, k)) continue; const e = this.entry(j, t, k); if (e <= this.deadline[k]) bestAlt = Math.min(bestAlt, e - t); }
+    return wait <= bestAlt + this.loyalty;
+  }
+
+  /* ---- give-up rules: true = leave the queue ---- */
+  renegeUrgent(j, place, t){   // it can no longer make it here, or a pub that closes earlier needs it now
+    const left = Math.max(this.openT[j] - t, 0) + this.waitFor(j, place);
+    if (t + left > this.deadline[j]) return true;
+    for (const k of this.unvisited()){
+      if (k === j || this.deadline[k] >= this.deadline[j]) continue;
+      const s = this.spare(j, t, k);
+      if (s >= 0 && s <= 5 && s < this.deadline[j] - (t + left) - PAR.DRINK) return true;
+    }
+    return false;
+  }
+  renegePatience(j, place, t){ // or: waited far beyond its patience, still a long way to go, and it can come back
+    if (this.renegeUrgent(j, place, t)) return true;
+    const waited = t - Math.max(this.queueStart, this.openT[j]), left = this.waitFor(j, place);
+    return waited > 1.5*this.patience && left > this.patience/2 && !this.lastChance(j, t, left) && this.hasAlternative(j, t);
+  }
+}
 function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function makeSim(seed){
   const R = mulberry32(seed);
@@ -1999,21 +2337,20 @@ function makeSim(seed){
       stayAvg: Math.trunc(tp.stay_average), stayStd: Math.trunc(tp.stay_std),
       pos: Math.floor(R()*NP), state: 0, target: -1, arriveAt: 0, leavePub: Infinity, visited: new Uint8Array(NP)});
   }
-  for (let i = 0; i < nPar; i++)   // par agents: start at pub 0, there all night, follow a route
-    A.push({par: true, route: PAR_ROUTES[Math.floor(R()*PAR_ROUTES.length)], last: -1, own: -1, arrival: 0, leave: T,
-      pos: 0, state: 0, target: -1, arriveAt: 0, leavePub: Infinity, visited: new Uint8Array(NP), nVisited: 0});
-  // where a par agent goes next (rules_class.py); when its route gives nothing it repeats its last choice
-  const parNext = ag => { const r = ag.route, n = ag.nVisited;
-    if (r.first !== undefined && n === 0) return r.first;
-    const k = n - (r.offset || 0);
-    if (n >= (r.offset || 0) && k >= 0 && n < r.order.length) return r.order[k];
-    return ag.last; };
+  // par agents: each plays one strategy (ParBrain), starts at its strategy's first pub at 17:00 and stays until it
+  // is done or has no pub left to make. The first one is "our agent" (RIVAL_STRATEGY).
+  for (let i = 0; i < nPar; i++){
+    const brain = new ParBrain(i === 0 ? RIVAL_STRATEGY : PAR_STRATEGIES[Math.floor(R()*PAR_STRATEGIES.length)], R);
+    A.push({par: true, brain, own: -1, arrival: 0, leave: T, pos: brain.start, from: brain.start, walkStart: 0,
+      state: 0, target: -1, arriveAt: 0, leavePub: Infinity, visited: new Uint8Array(NP)});
+  }
   const inside = new Array(NP).fill(0), queue = P.map(() => []), open = new Array(NP).fill(false);
   const ME = {player:true};
   const waits = P.map(() => []);   // per pub: [join time, minutes waited, ...] for admitted crowd agents
   const sim = {t: 0, inside, queue, open, ME, player: {pub: -1, inQueue: false, inside: false}};
-  const enter = (ag, j, t) => { inside[j]++; ag.state = 4; if (!ag.visited[j] && ag.par) ag.nVisited++; ag.visited[j] = 1;
-    ag.leavePub = ag.par ? t + 15 : t + Math.max(5, gauss(ag.stayAvg, ag.stayStd)*(0.5 + P[j].staying)); };
+  const enter = (ag, j, t) => { inside[j]++; ag.state = 4; ag.visited[j] = 1;
+    if (ag.par) ag.brain.enter(j, t);
+    ag.leavePub = ag.par ? t + PAR.DRINK : t + Math.max(5, gauss(ag.stayAvg, ag.stayStd)*(0.5 + P[j].staying)); };
   const score = (ag, j) => Math.max(0, ag.wPop*P[j].popularity + ag.wOwn*(j === ag.own ? 1 : 0) - W[ag.pos][j]);
   sim.step = function(){
     const t = sim.t, ev = {admitted: false, kicked: false};
@@ -2035,11 +2372,18 @@ function makeSim(seed){
     for (const ag of A) if (ag.state === 0 && t === ag.arrival && t < ag.leave) ag.state = 1;
     // 5. pubs open
     for (let j = 0; j < NP; j++) open[j] = t >= P[j].open && t < P[j].close;
-    // 6. everyone without a pub chooses one (softmax over score / RANDOMNESS_SCORE), random order
+    // 5b. par agents in a queue may give up and leave it (like the player's "Give up and leave")
+    for (const ag of A) if (ag.par && ag.state === 3){
+      const q = queue[ag.pos], place = q.indexOf(ag);
+      if (place >= 0 && ag.brain.renege(place, t)){ q.splice(place, 1); ag.state = 1; }
+    }
+    // 6. everyone without a pub chooses one (softmax over score / RANDOMNESS_SCORE), random order;
+    //    par agents ask their strategy (-1 = nothing now, -2 = go home)
     const idle = []; for (const ag of A) if (ag.state === 1) idle.push(ag);
     for (let k = idle.length-1; k > 0; k--){ const r = Math.floor(R()*(k+1)); [idle[k], idle[r]] = [idle[r], idle[k]]; }
     for (const ag of idle){
-      if (ag.par){ const j = parNext(ag); if (j < 0) continue; ag.last = j; ag.target = j; ag.arriveAt = t + W[ag.pos][j]; ag.state = 2; continue; }
+      if (ag.par){ const j = ag.brain.choose(t); if (j === -2){ ag.state = 5; continue; } if (j < 0) continue;
+        ag.from = ag.pos; ag.walkStart = t; ag.target = j; ag.arriveAt = t + W[ag.pos][j]; ag.state = 2; continue; }
       const c = [], sc = [];
       for (let j = 0; j < NP; j++) if (open[j] && !ag.visited[j]){ c.push(j); sc.push(score(ag, j)); }
       if (!c.length) continue;
@@ -2052,17 +2396,24 @@ function makeSim(seed){
       while (queue[j].length && C_space(j) > 0){
         const ag = queue[j].shift();
         if (ag === ME){ inside[j]++; sim.player.inQueue = false; sim.player.inside = true; ev.admitted = true; }
-        else { waits[j].push(ag.qSince, t - ag.qSince); enter(ag, j, t); }
+        else { waits[j].push(ag.qSince, t - ag.qSince); enter(ag, j, t); if (ag.par) ag.brain.admitted(j, t); }
       }
     }
-    // 8. arrivals at pubs: walk straight in if there's room, otherwise queue if the estimated wait is under d
-    //    (par agents always queue); a closed pub or too long a queue -> choose again next minute
+    // 8. arrivals at pubs: walk straight in if there's room, otherwise queue if the estimated wait is under d;
+    //    a closed pub or too long a queue -> choose again next minute. Par agents see the queue and ask their
+    //    strategy; before a pub opens they may wait at its door (its queue), like the player.
     const qLen = queue.map(q => q.length), free = P.map((_, j) => open[j] ? C_space(j) : 0);
     for (const ag of A) if (ag.state === 2 && t >= ag.arriveAt){
       const j = ag.pos = ag.target;
+      if (ag.par){ ag.brain.pos = j; ag.brain.observe(j, qLen[j], t); }
       if (free[j] > 0){ waits[j].push(t, 0); enter(ag, j, t); free[j]--; continue; }
+      if (ag.par){
+        const join = open[j] ? ag.brain.joinQueue(j, qLen[j], t) : (t < P[j].open && ag.brain.joinDoor(j, qLen[j], t));
+        if (join){ queue[j].push(ag); qLen[j]++; ag.state = 3; ag.qSince = t; } else ag.state = 1;
+        continue;
+      }
       const wait = (qLen[j] + 1)*(C.MIN_STAYING_TIME + C.STAYING_RANGE*P[j].staying)/P[j].capacity;
-      if (open[j] && (ag.par || wait < ag.d)){ queue[j].push(ag); qLen[j]++; ag.state = 3; ag.qSince = t; }
+      if (open[j] && wait < ag.d){ queue[j].push(ag); qLen[j]++; ag.state = 3; ag.qSince = t; }
       else ag.state = 1;
     }
     sim.t = t + 1; return ev;
@@ -2075,6 +2426,7 @@ function makeSim(seed){
   sim.position = () => queue[sim.player.pub] ? queue[sim.player.pub].indexOf(ME) : -1;
   sim.space = C_space;
   sim.agents = A; sim.waits = waits;
+  sim.rival = A[nGen];   // "our agent": a par agent in the crowd like any other, playing RIVAL_STRATEGY
   return sim;
 }
 
@@ -2138,52 +2490,16 @@ async function parTap(j){
   if (v !== null && parPick){ const f = parPick; parPick = null; f(v); }
 }
 
-/* ---- "our agent": the model's par strategy, played on the same night as the player ---- */
-const RIVAL = {   // found by searching strategies against this crowd: made par on every test night
-  order: ['12:an','Café Bulten','Häks','Rotary','Zaloonen','Globala Punkten','Wijkanders','Golden-I','Kaos','Focus','JA Pripps','Gasquen','Järnvägsvagnen','Hubben 2.2','Kajsabaren','Basen','GD Foajén','Röda rummet','Sigurd'],
-  X: 37,      // walk away from a queue estimated at more than X min ...
-  slack: 77,  // ... if the pub still has more than this many minutes of slack
-  D: 56       // a pub whose last sensible start is less than D min away jumps to the front
-};
-/* "Our agent" is deliberately strong. It walks the RIVAL.order route, never queues, and paces itself
-   against the player: it tries to stay RIVAL_LEAD pubs ahead of you, but it never finishes before
-   RIVAL_EARLIEST or after a latest time picked between RIVAL_LATEST_RANGE (minutes after 17:00). */
-const RIVAL_LEAD = 1, RIVAL_EARLIEST = 360, RIVAL_LATEST_RANGE = [470, 488];   // 23:00, and 00:50–01:08
-function rivalPlan(){
-  const STAY = CONFIG.PAR_MIN_STAY, o = RIVAL.order.map(n => P.findIndex(p => p.name === n));
-  const latest = RIVAL_LATEST_RANGE[0] + Math.floor(Math.random()*(RIVAL_LATEST_RANGE[1] - RIVAL_LATEST_RANGE[0] + 1));
-  const E = [], L = [];   // earliest and latest time it can leave each pub on the route
-  o.forEach((j, k) => { const arr = k ? E[k-1] + W[o[k-1]][j] : 0; E[k] = Math.max(arr, P[j].open) + STAY; });
-  E[o.length-1] = Math.max(E[o.length-1], RIVAL_EARLIEST);
-  for (let k = o.length-1; k >= 0; k--){ const j = o[k];
-    L[k] = Math.min(P[j].close, k === o.length-1 ? latest : L[k+1] - STAY - W[j][o[k+1]]); }
-  return {o, E, L, k: 0, phase: 'wait', enter: 0, walkStart: 0, n: 0, finish: -1, t: 0, start: o[0], ok: o.every((_, k) => E[k] <= L[k])};
-}
-function rivalAdvance(t, playerCount){
-  const R = PR && PR.rival; if (!R) return;
-  const STAY = CONFIG.PAR_MIN_STAY;
-  while (R.t < t && R.finish < 0){
-    R.t++;
-    for (let pass = 0; pass < 2 && R.finish < 0; pass++){   // second pass: a 0-minute walk arrives in the same minute
-      const j = R.o[R.k];
-      if (R.phase === 'walk' && R.t >= R.walkStart + W[R.o[R.k-1]][j]) R.phase = 'wait';
-      if (R.phase === 'wait' && R.t >= P[j].open){ R.phase = 'in'; R.enter = R.t; }
-      if (R.phase !== 'in') break;
-      const can = R.t >= R.enter + STAY && R.t >= R.E[R.k], must = R.t >= R.L[R.k], want = R.n < playerCount + RIVAL_LEAD;
-      if (!(can && (must || want))) break;
-      R.n++;
-      if (R.n === R.o.length){ R.finish = R.t; break; }
-      R.k++; R.phase = 'walk'; R.walkStart = R.t;
-    }
-  }
-}
+/* ---- "our agent": the model's par strategy, played on the same night as the player ----
+   It is a par agent in the crowd (PR.sim.rival) playing RIVAL_STRATEGY from rules_class_dont_run.py. It walks,
+   queues and waits like everyone else, and knows only what you know: the pub cards and the queues where it
+   arrives. It knows nothing about you. */
 function rivalAt(t){
-  const R = PR && PR.rival; if (!R) return null;
-  rivalAdvance(t, PR.visited.size);
-  const j = R.o[R.k]; let x = POS[j][0], y = POS[j][1];
-  if (R.phase === 'walk'){ const i = R.o[R.k-1], f = Math.min(1, (R.t - R.walkStart)/Math.max(1, W[i][j]));
+  const ag = PR && PR.sim && PR.sim.rival; if (!ag) return null;
+  let x = POS[ag.pos][0], y = POS[ag.pos][1];
+  if (ag.state === 2){ const i = ag.from, j = ag.target, f = Math.min(1, (t - ag.walkStart)/Math.max(1, W[i][j]));
     x = POS[i][0] + (POS[j][0]-POS[i][0])*f; y = POS[i][1] + (POS[j][1]-POS[i][1])*f; }
-  return {n: R.n, x, y};
+  return {n: ag.brain.nDone(), x, y};
 }
 function updateRival(t){
   const r = rivalAt(t); if (!r) return;
@@ -2191,7 +2507,7 @@ function updateRival(t){
   const g = $('map').querySelector('#rtok'); if (g) g.setAttribute('transform', `translate(${r.x+6},${r.y+6})`);
 }
 const PAR_TOUR = [
-  {el: '#rtok', show: () => focusOn('map', PR.rival.start), title: 'Our agent', text: 'The <b style="color:#4aa8ff">blue robot</b> is our model\'s par agent. It plays the same night as you, at the same time.'},
+  {el: '#rtok', show: () => focusOn('map', PR.sim.rival.brain.start), title: 'Our agent', text: 'The <b style="color:#4aa8ff">blue robot</b> is our model\'s par agent. It plays the same night as you, at the same time, in the same queues. It only knows what you know: the pub cards and the queue where it arrives.'},
   {el: '#hudB', title: 'Keep an eye on it', text: 'Here you see how many pubs our agent has done so far, and next to it how many you have. Can you keep up?'}
 ];
 
@@ -2200,7 +2516,6 @@ async function startPar(){
   PR = {seed, sim: makeSim(seed), here: null, visited: new Set(), route: [], log: [], queueMin: 0, walkMin: 0, done: false, failed: '', finish: -1, startedAt: Date.now()};
   show('s-map'); document.querySelector('.rivalLg').hidden = false;
   setPrompt('<h3>Getting the night ready…</h3>'); await sleep(30);
-  PR.rival = rivalPlan();
   centreOn(280, 330, matchMedia('(max-width: 600px)').matches ? 400 : MAX_W);
   setPrompt(`<h3>Where do you start?</h3><p>It's 17:00. Tap the pub your crew starts at. That's your first pub: you queue there if needed and stay at least ${CONFIG.PAR_MIN_STAY} minutes.</p><p class="mute"><small>Popularity and staying scores are the model's values. Most pubs open at 19:00; check the hours.</small></p>`);
   drawPar(); updateRival(0);
@@ -2322,8 +2637,8 @@ async function queueUI(j, q0){
 async function endPar(){
   show('s-parend');
   const head = $('peHead');
-  rivalAdvance(PR.done ? Math.max(PR.finish, PR.sim.t) + 600 : 600, PR.visited.size);   // let it finish its night
-  const R = PR.rival || {n: 0, finish: -1};
+  while (PR.sim.t < CONFIG.FINISH_TIME && PR.sim.rival.state !== 5) PR.sim.step();   // let it finish its night (you have gone home)
+  const R = {n: PR.sim.rival.brain.nDone(), finish: PR.sim.rival.brain.finishedAt};
   const rivalTxt = R.finish >= 0 ? `Our agent went par at ${clockOf(R.finish)}.` : `Our agent reached ${R.n}/19.`;
   const beat = PR.done && (R.finish < 0 || PR.finish < R.finish) ? ' You beat it!' : (!PR.done && PR.visited.size > R.n && R.finish < 0 ? ' You got further than it!' : '');
   if (PR.done){ head.textContent = 'PAR!'; head.className = 'big'; $('peSub').textContent = `All 19 pubs, done at ${clockOf(PR.finish)}. Legendary. ${rivalTxt}${beat}`; }
@@ -2430,7 +2745,7 @@ async function openBoard(){
     tb.innerHTML = rows.length ? rows.map((r,i) => lbRow(r, i, me)).join('') : '<tr><td>No runs yet. Be the first!</td></tr>';
   } catch(e){ tb.innerHTML = '<tr><td>Could not load the leaderboard.</td></tr>'; }
 }
-window.__pcn = {makeSim, CONFIG, tap: j => mapTap && mapTap(j), st: () => ST, sq: (j, t) => storyQueue(j, t), qt: () => QTAB, setPR: x => { PR = x; }, rivalPlan, rivalAdvance};   // used by the test scripts only
+window.__pcn = {makeSim, CONFIG, tap: j => mapTap && mapTap(j), st: () => ST, sq: (j, t) => storyQueue(j, t), qt: () => QTAB, setPR: x => { PR = x; }, ParBrain, PAR_STRATEGIES};   // used by the test scripts only
 }
 </script>
 </body>
