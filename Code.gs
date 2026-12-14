@@ -14,9 +14,10 @@
 
 const ALLOWED_TABS = ['survey', 'par'];
 
-/** GET ?action=leaderboard returns the leaderboard as JSON. */
+/** GET ?action=leaderboard returns the leaderboard, ?action=stats everyone's pub ratings, as JSON. */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'leaderboard') return json_(getLeaderboard());
+  if (e && e.parameter && e.parameter.action === 'stats') return json_(getStats());
   return json_({ok: true, info: 'Pub Crawl Night backend is running.'});
 }
 
@@ -74,6 +75,25 @@ function getLeaderboard() {
     finish_min: Number(r[iM]) || 0,
     visited: Number(r[iV]) || 0
   }));
+}
+
+/** Everyone's ratings per pub: {pubs: {name: {n, mean, sd}}} from the pop_<name> columns of "survey". */
+function getStats() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('survey');
+  const pubs = {};
+  if (!sh || sh.getLastRow() < 2) return {pubs: pubs};
+  const v = sh.getDataRange().getValues(), h = v[0].map(String);
+  h.forEach((name, c) => {
+    if (name.indexOf('pop_') !== 0 || name === 'pop_dont_know') return;
+    let n = 0, s = 0, ss = 0;
+    for (let r = 1; r < v.length; r++) {
+      const x = v[r][c];
+      if (x === '' || x === null || isNaN(Number(x))) continue;
+      const y = Number(x); n++; s += y; ss += y * y;
+    }
+    if (n) { const m = s / n; pubs[name.slice(4)] = {n: n, mean: m, sd: Math.sqrt(Math.max(0, ss / n - m * m))}; }
+  });
+  return {pubs: pubs};
 }
 
 /** Keep cells short and stop text from being read as a formula. */

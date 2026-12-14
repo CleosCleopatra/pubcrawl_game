@@ -256,6 +256,19 @@ input[type=text],textarea{font:16px Rubik,sans-serif;width:100%;padding:12px 14p
 
 <!-- ============ PAR END / LEADERBOARD ============ -->
 <style>
+.qcta{margin-top:16px}.qcta p{margin:4px 0 12px}
+.qwrap{overflow-x:auto;margin:12px -4px;-webkit-overflow-scrolling:touch}
+.qt{border-collapse:separate;border-spacing:2px;font-size:13px;font-variant-numeric:tabular-nums}
+.qt th{font-weight:600;color:var(--mute);padding:4px 2px;white-space:nowrap;font-size:12px}
+.qt th.pn{position:sticky;left:0;background:var(--bg);text-align:left;color:var(--ink);font-size:13px;padding-right:6px;z-index:1}
+.qt td{min-width:40px;height:34px;text-align:center;border-radius:6px;cursor:pointer;position:relative;padding:0}
+.qt td.cl{background:#3a3550;color:#8a84a3;cursor:default;font-size:11px}
+.qt td button{all:unset;display:block;width:100%;height:100%;line-height:34px;cursor:pointer;border-radius:6px}
+.qt td button:focus-visible{outline:2px solid var(--crew)}
+.qt td .fb{position:absolute;top:-3px;right:-2px;font-size:12px;background:var(--crew);color:#fff;border-radius:8px;padding:0 4px;line-height:15px}
+.qkeyrow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.qkeyrow .qsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #fff4}
+.qverd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .lb{width:100%;border-collapse:collapse;font-size:15px}
 .lb td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -271,6 +284,20 @@ input[type=text],textarea{font:16px Rubik,sans-serif;width:100%;padding:12px 14p
   <div class="status" id="peStatus">Saving…</div>
   <div class="panel"><h3 id="peRank">Leaderboard</h3><table class="lb" id="peTable"><tr><td>Loading…</td></tr></table></div>
   <div class="row"><button class="btn mint" id="bParAgain">Try again</button><button class="btn ghost" id="bPeBoard">Full leaderboard</button></div>
+  <div class="panel qcta"><h3>One last thing 🙏</h3><p>Our model predicts how long the queues are at every pub through the night. Do they look right to you? It takes a minute and really helps.</p>
+    <button class="btn" id="bToQ">Check the queue times</button></div>
+</section>
+<section class="screen" id="s-qcheck">
+  <h2>Do these queue times look right?</h2>
+  <p class="mute">How many minutes our model thinks you'd wait if you joined the queue, per pub and hour (average over <span id="qRuns">many</span> simulated nights). Grey = closed.
+    <b>Tap any cell that looks wrong</b> and say if it should be shorter or longer. You can also tap a cell to say it's about right.</p>
+  <p class="mute" style="margin:0">Swipe the table sideways for later hours →</p>
+  <div class="qwrap"><table class="qt" id="qTable"></table></div>
+  <div class="qkeyrow"><span><i class="qsw" style="background:#fff"></i>no queue</span><span><i class="qsw" style="background:#6baed6"></i>some</span><span><i class="qsw" style="background:#08306b"></i>long</span><span>↓ shorter · ✓ right · ↑ longer = your answers</span></div>
+  <label class="q" for="qComment">Anything else about the queues? <span class="mute">(optional)</span></label>
+  <textarea id="qComment" rows="3" maxlength="800" placeholder="e.g. Café Bulten always has a huge queue right when it opens…"></textarea>
+  <div class="status" id="qStatus"></div>
+  <div class="row"><button class="btn ghost" id="bQSkip">Skip</button><button class="btn" id="bQSend">Send my answers</button></div>
 </section>
 <section class="screen" id="s-board">
   <h2>Leaderboard</h2>
@@ -1005,8 +1032,9 @@ const CONFIG = {
   // (leaves_average 475 -> 360 and 490 -> 370) so that par is possible. Each agent is a group of GROUP_SIZE students
   // who move together, so capacities and queues are counted in groups.
   GROUP_SIZE: 5,
-  NUM_AGENTS: 420,             // groups (= 2,100 students)
-  MIN_STAYING_TIME: 20,        // used in the queue wait estimate
+  NUM_AGENTS: 300,             // groups (= 1,500 students), as in model_class.py
+  FRACTION_PAR_GOERS: 0.08,    // share of the crowd that are par agents following a route (model_class.py)
+  MIN_STAYING_TIME: 15,        // used in the queue wait estimate
   STAYING_RANGE: 100,
   RANDOMNESS_SCORE: 2.0,       // softmax temperature
   PAR_MIN_STAY: 15,            // Par Challenge: min minutes inside every pub, the first one included (players may stay longer)
@@ -1028,34 +1056,34 @@ const CONFIG = {
   AGENT_TYPES: {
     "First timers": {pop_average:6,  pop_std:1, own_average:13, own_std:5, d_average:15, d_std:8,  arrival_average:90, arrival_std:25, leaves_average:330, leaves_std:90, stay_average:100, stay_std:30, share:0.23,
                      about: "You show up a bit later, take it easy, stay a long time in each pub, don't like long queues and usually don't walk far. Your own section's pub matters more to you than hype."},
-    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:360, leaves_std:60, stay_average:65,  stay_std:10, share:0.30,
+    "Popular":      {pop_average:17, pop_std:5, own_average:6,  own_std:1, d_average:75, d_std:10, arrival_average:0,  arrival_std:20, leaves_average:475, leaves_std:60, stay_average:65,  stay_std:10, share:0.30,
                      about: "You're there from the very start and go where the action is: the most popular pubs, and you'll happily stand in a long queue to get in."},
     "Loyalists":    {pop_average:6,  pop_std:2, own_average:31, own_std:5, d_average:30, d_std:15, arrival_average:30, arrival_std:15, leaves_average:540, leaves_std:60, stay_average:140, stay_std:15, share:0.14,
                      about: "Your section's pub is home. You stay a long time, stay out late, and your own pub beats any hyped place."},
-    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:370, leaves_std:90, stay_average:35,  stay_std:20, share:0.34,
+    "Balanced":     {pop_average:16, pop_std:4, own_average:13, own_std:4, d_average:20, d_std:15, arrival_average:60, arrival_std:10, leaves_average:490, leaves_std:90, stay_average:35,  stay_std:20, share:0.34,
                      about: "A bit of everything: popular pubs and your own section's pub, short stays, lots of moving around and not too much queueing."}
   },
   SECTIONS: {A:0.052,V:0.087,F:0.079,H:0.083,I:0.052,KfKb:0.028,E:0.060,IT:0.048,K:0.028,M:0.097,D:0.062,Z:0.052,TD:0.030,GS:0.024,Other:0.217},
   PUBS: [
-    {name:"Röda rummet", where:"V-entrén, Sven Hultins gata (map 8)",     short:"Röda",     program:"A",    capacity:8,  open:120, close:600, popularity:0.7, staying:0.1},
-    {name:"Sigurd", where:"V-entrén, Sven Hultins gata (map 8)",          short:"Sigurd",   program:"V",    capacity:10,  open:120, close:600, popularity:0.7, staying:0.5},
-    {name:"Focus", where:"Fysik building, by Fysikgränd (map 4)",           short:"Focus",    program:"F",    capacity:22, open:0,   close:360, popularity:0.4, staying:0.5},
-    {name:"12:an", where:"Lindholmen, Hörselgången (map 17)",           short:"12:an",    program:"H",    capacity:18,  open:0,   close:360, popularity:0.65, staying:0.6},
-    {name:"Golden-I", where:"Vasa area, Vera Sandbergs allé (map 2)",        short:"Golden-I", program:"I",    capacity:16,  open:120, close:600, popularity:0.65, staying:0.5},
-    {name:"Kaos", where:"Not on the SP2 map, position is a guess",            short:"Kaos",     program:"KfKb", capacity:10,  open:120, close:480, popularity:0.65, staying:0.4},
-    {name:"Kajsabaren", where:"Elektrohuset, by Maskingränd (map 10)",      short:"Kajsa",    program:"E",    capacity:17,  open:13,  close:480, popularity:0.6, staying:0.7},
-    {name:"Hubben 2.2", where:"EDIT building, Maskingränd (map 12)",      short:"Hubben",   program:"IT",   capacity:15,  open:31,  close:540, popularity:0.5, staying:0.7},
-    {name:"Häks", where:"Not on the SP2 map, position is a guess",            short:"Häks",     program:"K",    capacity:10,  open:120, close:480, popularity:0.7, staying:0.3},
-    {name:"GD Foajén", where:"By Origovägen and Olgas trappor (map 21)",       short:"GD",       program:"M",    capacity:12,  open:120, close:600, popularity:0.1, staying:0.6},
-    {name:"Basen", where:"Rännvägen (map 11)",           short:"Basen",    program:"D",    capacity:14,  open:120, close:480, popularity:0.7, staying:0.9},
-    {name:"Zaloonen", where:"Hörsalsvägen (map 9)",        short:"Zaloonen", program:"Z",    capacity:14,  open:120, close:480, popularity:0.85, staying:0.7},
-    {name:"Järnvägsvagnen", where:"The railway carriage by Sven Hultins gata (map 7)",  short:"Järnvägs", program:"TD",   capacity:15,  open:60,  close:480, popularity:0.85, staying:0.1},
-    {name:"Globala Punkten", where:"Not on the SP2 map, position is a guess", short:"GP",       program:"GS",   capacity:14,  open:120, close:480, popularity:0.8, staying:0.5},
-    {name:"Wijkanders", where:"Hugo Grauers gata / Vera Sandbergs allé (map 14)",      short:"Wijk",     program:null,   capacity:30, open:0,   close:300, popularity:0.3, staying:0.4},
-    {name:"Gasquen", where:"Chalmers kårhus, by Teknologgården (map 6)",         short:"Gasquen",  program:null,   capacity:70, open:180, close:480, popularity:0.5, staying:0.6},
-    {name:"JA Pripps", where:"Chalmers kårhus (map 5)",       short:"Pripps",   program:null,   capacity:30, open:0,   close:480, popularity:0.3, staying:0.7},
-    {name:"Rotary", where:"Richertsgatan 2b, up the water-tower hill (map 20, off the map to the east)",          short:"Rotary",   program:null,   capacity:10,  open:0,   close:420, popularity:0.1, staying:0.5},
-    {name:"Café Bulten", where:"Hörsalsvägen (map 3)",     short:"Bulten",   program:null,   capacity:18,  open:60,  close:480, popularity:0.9, staying:0.5}
+    {name:"Röda rummet", where:"V-entrén, Sven Hultins gata (map 8)",     short:"Röda",     program:"A",    capacity:8, open:120, close:600, popularity:0.7, staying:0.1},
+    {name:"Sigurd", where:"V-entrén, Sven Hultins gata (map 8)",          short:"Sigurd",   program:"V",    capacity:10, open:120, close:600, popularity:0.7, staying:0.5},
+    {name:"Focus", where:"Fysik building, by Fysikgränd (map 4)",           short:"Focus",    program:"F",    capacity:22, open:0, close:360, popularity:0.4, staying:0.5},
+    {name:"12:an", where:"Lindholmen, Hörselgången (map 17)",           short:"12:an",    program:"H",    capacity:18, open:0, close:360, popularity:0.5, staying:0.3},
+    {name:"Golden-I", where:"Vasa area, Vera Sandbergs allé (map 2)",        short:"Golden-I", program:"I",    capacity:16, open:120, close:600, popularity:0.4, staying:0.3},
+    {name:"Kaos", where:"Not on the SP2 map, position is a guess",            short:"Kaos",     program:"KfKb", capacity:10, open:120, close:480, popularity:0.65, staying:0.4},
+    {name:"Kajsabaren", where:"Elektrohuset, by Maskingränd (map 10)",      short:"Kajsa",    program:"E",    capacity:17, open:13, close:480, popularity:0.6, staying:0.7},
+    {name:"Hubben 2.2", where:"EDIT building, Maskingränd (map 12)",      short:"Hubben",   program:"IT",   capacity:15, open:31, close:540, popularity:0.65, staying:0.7},
+    {name:"Häks", where:"Not on the SP2 map, position is a guess",            short:"Häks",     program:"K",    capacity:10, open:120, close:480, popularity:0.7, staying:0.3},
+    {name:"GD Foajén", where:"By Origovägen and Olgas trappor (map 21)",       short:"GD",       program:"M",    capacity:12, open:120, close:600, popularity:0.1, staying:0.3},
+    {name:"Basen", where:"Rännvägen (map 11)",           short:"Basen",    program:"D",    capacity:14, open:120, close:480, popularity:0.65, staying:1.0},
+    {name:"Zaloonen", where:"Hörsalsvägen (map 9)",        short:"Zaloonen", program:"Z",    capacity:14, open:120, close:480, popularity:0.75, staying:0.7},
+    {name:"Järnvägsvagnen", where:"The railway carriage by Sven Hultins gata (map 7)",  short:"Järnvägs", program:"TD",   capacity:15, open:60, close:480, popularity:0.85, staying:0.1},
+    {name:"Globala Punkten", where:"Not on the SP2 map, position is a guess", short:"GP",       program:"GS",   capacity:14, open:120, close:480, popularity:0.8, staying:0.5},
+    {name:"Wijkanders", where:"Hugo Grauers gata / Vera Sandbergs allé (map 14)",      short:"Wijk",     program:null,   capacity:30, open:0, close:300, popularity:0.5, staying:0.4},
+    {name:"Gasquen", where:"Chalmers kårhus, by Teknologgården (map 6)",         short:"Gasquen",  program:null,   capacity:70, open:180, close:480, popularity:0.7, staying:0.6},
+    {name:"JA Pripps", where:"Chalmers kårhus (map 5)",       short:"Pripps",   program:null,   capacity:30, open:0, close:480, popularity:0.4, staying:0.3},
+    {name:"Rotary", where:"Richertsgatan 2b, up the water-tower hill (map 20, off the map to the east)",          short:"Rotary",   program:null,   capacity:10, open:0, close:420, popularity:0.05, staying:0.1},
+    {name:"Café Bulten", where:"Hörsalsvägen (map 3)",     short:"Bulten",   program:null,   capacity:18, open:60, close:480, popularity:1.0, staying:0.6}
   ],
   WALK: [
     [0,0,7,27,9,9,8,8,9,5,7,8,1,8,9,3,3,12,7],[0,0,7,27,9,9,8,8,9,5,7,8,1,8,9,3,3,12,7],
@@ -1083,8 +1111,11 @@ const CONFIG = {
     "Gasquen":        {url:"", credit:""}, "JA Pripps":     {url:"", credit:""}, "Rotary":      {url:"", credit:""},
     "Café Bulten":    {url:"", credit:""}
   },
-  VERSION: "2026-12-12"
+  VERSION: "2026-12-14"
 };
+// >>> MODEL QUEUES (made by make_queue_table.py from the model, 200 nights)
+const MODEL_QUEUES = {"runs":200,"pubs":["Röda rummet","Sigurd","Focus","12:an","Golden-I","Kaos","Kajsabaren","Hubben 2.2","Häks","GD Foajén","Basen","Zaloonen","Järnvägsvagnen","Globala Punkten","Wijkanders","Gasquen","JA Pripps","Rotary","Café Bulten"],"wait15":[[null,null,null,null,null,null,null,null,0.6,4.5,8.3,12.5,15.0,16.7,18.4,19.4,18.5,17.3,16.4,15.1,15.0,14.2,13.8,13.2,12.6,11.9,10.6,9.0,9.5,10.2,8.8,6.5,31.7,41.9,33.2,24.6,19.5,15.6,9.1,3.1],[null,null,null,null,null,null,null,null,0.8,9.3,17.1,21.2,23.9,26.6,27.6,27.8,28.1,28.0,27.8,27.2,25.6,24.5,23.8,24.2,23.6,23.2,21.7,18.5,15.2,13.5,11.8,12.3,23.8,29.9,24.2,17.9,13.0,10.1,8.2,4.7],[0.3,5.3,12.2,12.8,12.1,11.4,13.3,14.4,11.6,6.2,3.4,1.5,0.4,0.2,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[0.0,3.1,9.5,2.7,1.7,2.6,1.6,1.1,1.5,1.7,0.8,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.1,0.1,0.0,0.1,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,2.2,0.8,0.2,0.1,0.0,0.0,0.0],[null,null,null,null,null,null,null,null,0.0,0.1,1.8,4.6,6.9,9.4,11.5,12.8,10.7,7.6,13.1,10.9,8.0,7.1,8.1,8.1,7.7,6.4,5.4,4.1,3.6,3.0,2.2,0.8,null,null,null,null,null,null,null,null],[0.0,0.1,3.9,27.4,55.1,49.2,44.9,51.9,53.4,43.3,31.2,20.4,13.2,11.2,12.4,12.7,11.4,9.3,9.1,10.0,9.9,9.0,7.7,7.1,6.4,6.7,6.8,6.3,4.2,2.2,0.9,0.3,null,null,null,null,null,null,null,null],[null,null,0.0,6.7,47.1,45.6,41.3,42.1,43.9,40.2,34.3,28.3,22.9,19.3,17.7,18.1,18.6,18.4,19.3,19.2,19.1,19.6,18.5,16.7,16.5,15.8,15.1,12.9,10.4,8.0,5.9,4.2,20.3,13.3,7.0,1.8,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.3,1.8,8.1,15.3,17.7,14.7,10.7,8.7,7.0,7.3,9.5,13.0,11.0,8.1,6.4,7.1,5.8,4.2,3.3,2.6,2.0,1.4,0.9,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.1,0.3,0.5,1.8,3.1,3.3,2.5,1.1,0.3,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.8,6.7,4.2,2.9,3.2,1.8,0.7,0.2],[null,null,null,null,null,null,null,null,0.0,5.0,4.4,8.4,12.7,15.6,17.9,17.1,17.8,18.7,20.1,21.4,21.3,21.2,19.0,17.5,18.2,18.0,17.7,15.7,13.0,9.9,6.1,2.1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,3.6,16.2,23.6,23.8,24.0,25.7,28.9,30.5,31.2,33.4,37.2,40.8,43.2,41.8,37.5,31.0,25.4,20.4,17.3,15.5,15.0,13.9,10.9,4.7,null,null,null,null,null,null,null,null],[null,null,null,null,2.3,17.1,20.9,25.6,26.1,19.6,14.2,10.8,7.9,6.3,5.7,5.3,5.3,5.6,5.2,4.5,3.5,3.0,2.1,1.6,1.6,2.3,2.0,1.5,0.8,0.3,0.1,0.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.2,0.6,1.3,2.9,3.6,4.2,4.3,4.1,3.5,3.6,3.5,2.5,2.7,2.6,2.3,2.1,1.3,0.6,0.4,0.3,0.1,null,null,null,null,null,null,null,null],[0.0,0.3,1.3,1.7,2.1,1.0,0.1,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.1,0.3,0.1,0.0,0.0,0.0,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.1,1.0,1.4,0.5,1.8,16.3,18.9,13.7,6.2,1.3,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,13.2,58.8,69.2,72.3,73.5,70.2,64.7,60.0,58.0,59.6,59.1,57.7,54.5,49.8,44.3,38.7,35.3,32.1,28.9,26.0,23.2,20.5,16.9,13.7,11.6,9.9,8.2,4.4,null,null,null,null,null,null,null,null]],"queue15":[[null,null,null,null,null,null,null,null,0.0,0.6,1.3,2.1,2.8,2.9,3.1,3.3,3.2,3.0,2.9,2.6,2.7,2.6,2.5,2.1,2.2,2.0,1.8,1.4,1.6,2.0,2.0,1.7,8.4,10.6,8.4,6.6,6.1,5.3,2.9,1.1],[null,null,null,null,null,null,null,null,0.0,0.8,2.2,3.0,3.1,3.3,3.3,3.2,3.2,3.2,3.2,3.1,3.1,3.1,3.2,3.2,3.1,3.1,3.0,2.6,2.3,2.1,2.1,2.9,7.9,10.2,8.8,7.3,5.7,4.2,3.0,2.3],[0.0,0.3,1.5,4.0,5.2,2.4,2.0,2.6,2.5,1.2,0.7,0.4,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[0.0,1.4,8.1,1.4,0.3,0.4,0.2,0.1,0.2,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.6,0.1,0.0,0.0,0.0,0.0,0.0],[null,null,null,null,null,null,null,null,0.0,0.0,0.2,0.7,1.1,1.3,1.6,2.1,1.9,1.3,2.6,2.7,1.6,1.1,1.3,1.4,1.4,1.0,0.7,0.5,0.5,0.4,0.4,0.2,null,null,null,null,null,null,null,null],[0.0,0.0,0.1,2.3,8.1,8.7,7.6,7.7,9.1,8.9,7.8,6.3,4.3,2.7,2.1,2.0,2.1,2.0,2.1,2.3,2.3,2.1,1.6,1.4,1.2,1.3,1.6,1.7,1.3,0.6,0.2,0.1,null,null,null,null,null,null,null,null],[null,null,0.0,0.5,6.4,7.2,7.0,7.0,6.6,5.6,5.2,4.8,4.5,3.9,3.3,3.1,3.2,3.3,3.4,3.3,3.3,3.4,3.3,3.2,3.2,3.1,3.2,3.0,2.6,2.1,1.5,1.2,7.7,4.2,1.7,0.4,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.1,1.4,4.3,5.4,4.4,2.7,1.7,1.1,1.0,1.5,2.7,2.5,1.7,1.1,1.0,0.8,0.6,0.4,0.3,0.3,0.2,0.2,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.2,0.4,0.5,0.4,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7,1.2,0.7,0.6,0.8,0.4,0.2,0.0],[null,null,null,null,null,null,null,null,0.0,0.8,0.7,0.7,1.3,1.5,1.8,1.8,1.7,1.8,1.9,2.2,2.2,2.4,2.5,2.4,2.7,3.1,3.7,4.1,4.0,3.3,2.1,1.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,1.1,2.0,3.8,4.3,4.4,4.5,4.5,4.7,5.0,5.3,6.2,7.2,8.7,10.0,10.5,10.0,8.6,6.6,4.7,3.6,3.4,3.4,3.0,2.1,null,null,null,null,null,null,null,null],[null,null,null,null,0.4,6.2,9.6,10.4,10.8,8.2,5.6,3.8,2.8,2.1,1.7,1.6,1.7,2.1,2.0,1.7,1.2,0.9,0.6,0.4,0.4,0.6,0.7,0.5,0.2,0.1,0.0,0.0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.1,0.2,0.4,0.6,0.8,1.0,0.9,0.8,0.8,0.7,0.5,0.6,0.6,0.5,0.5,0.3,0.1,0.1,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.2,0.6,1.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null],[0.0,0.0,0.2,0.1,0.1,3.6,6.2,4.9,2.2,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,4.4,13.7,17.1,17.6,17.5,16.5,15.2,14.3,14.0,14.3,14.6,14.7,14.6,14.6,14.0,12.8,11.6,10.4,9.6,9.3,9.1,8.5,7.2,5.8,4.4,3.4,2.3,1.3,null,null,null,null,null,null,null,null]],"wait60":[[null,null,6.5,17.4,16.8,14.1,11.0,8.7,32.9,11.8],[null,null,12.1,26.5,27.8,24.5,21.8,13.2,24.0,9.0],[7.6,12.8,5.7,0.2,0.0,0.0,null,null,null,null],[3.9,1.7,1.0,0.0,0.0,0.0,null,null,null,null],[null,null,0.0,0.0,0.1,0.0,0.0,0.0,1.0,0.0],[null,null,1.6,10.2,10.6,7.8,5.9,2.4,null,null],[10.0,50.3,37.1,12.4,10.0,8.5,6.5,1.9,null,null],[3.5,44.0,36.7,19.5,18.9,18.5,15.1,7.1,10.6,null],[null,null,2.5,14.6,8.1,9.6,5.1,1.7,null,null],[null,null,0.1,2.2,1.0,0.0,0.0,0.0,4.6,1.5],[null,null,4.4,15.8,19.5,19.8,17.4,7.8,null,null],[null,null,16.8,27.3,35.7,38.4,19.6,11.1,null,null],[null,16.5,17.7,6.3,5.2,2.5,1.9,0.3,null,null],[null,null,0.1,2.1,4.0,3.1,2.1,0.4,null,null],[0.8,0.8,0.0,0.0,0.0,null,null,null,null,null],[null,null,null,0.0,0.0,0.0,0.0,0.0,null,null],[0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null],[0.8,12.7,1.9,0.0,0.0,0.0,0.0,null,null,null],[null,53.4,67.1,58.6,46.8,30.6,18.6,8.5,null,null]]};
+// <<< MODEL QUEUES
 // Positions on the official SP2 pub crawl map (image pixels, 567 x 586) and label side.
 // Kaos, Häks and Globala Punkten are not on that map: their positions are guesses.
 const MAP_W = 567, MAP_H = 586;
@@ -1932,32 +1963,58 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSO
 $('bToPar').onclick = () => openParIntro();
 
 /* =====================================================================
-   CROWD SIMULATION: a JS port of pubcrawl_model.py
-   Same equations and constants. Fixes the bugs that stop agents
-   from ever leaving pubs (see notes in the README).
+   CROWD SIMULATION: a JS port of the model (model_class.py, agent_class.py,
+   rules_class.py, pub2.py). Same steps in the same order, same equations:
+   general agents pick an open pub they haven't visited (softmax of
+   max(0, score)/RANDOMNESS_SCORE) and queue if the estimated wait < d;
+   par agents (FRACTION_PAR_GOERS) follow one of the model's routes,
+   always queue, and stay 15 min.
    ===================================================================== */
+// The par agents' routes from rules_class.py (pub numbers as in the model). One is picked at random per agent.
+const PAR_ROUTES = [
+  {first: 3, order: [17,14,16,2,4,8,5,13,15,11,18,7,6,10,12,0,1,9], offset: 1},   // rule_start_at_lindholmen + rule_order_test
+  {order: [3,14,17,16,4,8,2,9,15,12,6,13,5,18,10,11,7,1,0]},                       // rule_order_2
+  {order: [3,14,16,6,2,17,18,11,10,12,13,5,8,15,4,7,9,0,1]},                       // rule_order_3
+  {order: [3,17,16,14,4,5,8,2,13,15,12,18,11,6,10,7,1,0,9]},                       // rule_order_4
+  {order: [6,7,18,16,11,10,3,2,14,4,5,8,17,13,12,15,9,0,1]}                        // rule_order_5
+];
 function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function makeSim(seed){
   const R = mulberry32(seed);
   const gauss = (m, s) => { let u = 0; while (!u) u = R(); return m + s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R()); };
-  const pos = (m, s, hi = Infinity) => { for (let k = 0; k < 40; k++){ const x = gauss(m, s); if (x >= 0 && x <= hi) return x; } return Math.min(hi, Math.max(0, m)); };  // redraw out-of-range values
   const pickW = w => { let s = 0; for (const x of w) s += x; let r = R()*s; for (let i = 0; i < w.length; i++){ r -= w[i]; if (r <= 0) return i; } return w.length-1; };
-  const C = CONFIG, T = C.FINISH_TIME, types = Object.values(C.AGENT_TYPES), secs = Object.keys(C.SECTIONS);
+  const shuf = arr => { for (let k = arr.length-1; k > 0; k--){ const r = Math.floor(R()*(k+1)); [arr[k], arr[r]] = [arr[r], arr[k]]; } return arr; };
+  // like model_class.py: exact head counts (floor(share * n)), the last group gets the rest
+  const split = (n, shares) => { const keys = Object.keys(shares), out = shuf([...Array(n).keys()]), lab = new Array(n); let k = 0;
+    keys.forEach((key, i) => { const m = i === keys.length-1 ? n - k : Math.floor(shares[key]*n); for (let x = 0; x < m && k < n; x++) lab[out[k++]] = key; }); return lab; };
+  const C = CONFIG, T = C.FINISH_TIME;
+  const nPar = C.NUM_AGENTS - Math.trunc(C.NUM_AGENTS*(1 - (C.FRACTION_PAR_GOERS || 0))), nGen = C.NUM_AGENTS - nPar;
+  const secOf = split(nGen, C.SECTIONS), typeOf = split(nGen, Object.fromEntries(Object.entries(C.AGENT_TYPES).map(([k, v]) => [k, v.share])));
   const A = [];
-  for (let i = 0; i < C.NUM_AGENTS; i++){
-    const tp = types[pickW(types.map(t => t.share))], sec = secs[pickW(secs.map(k => C.SECTIONS[k]))];
+  for (let i = 0; i < nGen; i++){
+    const tp = C.AGENT_TYPES[typeOf[i]];
     const arrival = Math.min(Math.max(0, Math.trunc(gauss(tp.arrival_average, tp.arrival_std))), T-2);
-    A.push({own: ownPubOf(sec), wPop: pos(tp.pop_average, tp.pop_std), wOwn: pos(tp.own_average, tp.own_std), d: pos(tp.d_average, tp.d_std, C.MAX_QUEUE),
+    A.push({own: ownPubOf(secOf[i]), wPop: gauss(tp.pop_average, tp.pop_std), wOwn: gauss(tp.own_average, tp.own_std), d: gauss(tp.d_average, tp.d_std),
       arrival, leave: Math.min(Math.max(arrival, Math.trunc(gauss(tp.leaves_average, tp.leaves_std))), T-1),
       stayAvg: Math.trunc(tp.stay_average), stayStd: Math.trunc(tp.stay_std),
       pos: Math.floor(R()*NP), state: 0, target: -1, arriveAt: 0, leavePub: Infinity, visited: new Uint8Array(NP)});
   }
+  for (let i = 0; i < nPar; i++)   // par agents: start at pub 0, there all night, follow a route
+    A.push({par: true, route: PAR_ROUTES[Math.floor(R()*PAR_ROUTES.length)], last: -1, own: -1, arrival: 0, leave: T,
+      pos: 0, state: 0, target: -1, arriveAt: 0, leavePub: Infinity, visited: new Uint8Array(NP), nVisited: 0});
+  // where a par agent goes next (rules_class.py); when its route gives nothing it repeats its last choice
+  const parNext = ag => { const r = ag.route, n = ag.nVisited;
+    if (r.first !== undefined && n === 0) return r.first;
+    const k = n - (r.offset || 0);
+    if (n >= (r.offset || 0) && k >= 0 && n < r.order.length) return r.order[k];
+    return ag.last; };
   const inside = new Array(NP).fill(0), queue = P.map(() => []), open = new Array(NP).fill(false);
   const ME = {player:true};
   const waits = P.map(() => []);   // per pub: [join time, minutes waited, ...] for admitted crowd agents
   const sim = {t: 0, inside, queue, open, ME, player: {pub: -1, inQueue: false, inside: false}};
-  const enter = (ag, j, t) => { inside[j]++; ag.state = 4; ag.visited[j] = 1; ag.leavePub = t + Math.max(5, gauss(ag.stayAvg, ag.stayStd)*(0.5 + P[j].staying)); };
-  const score = (ag, j) => ag.wPop*P[j].popularity + ag.wOwn*(j === ag.own ? 1 : 0) - W[ag.pos][j];
+  const enter = (ag, j, t) => { inside[j]++; ag.state = 4; if (!ag.visited[j] && ag.par) ag.nVisited++; ag.visited[j] = 1;
+    ag.leavePub = ag.par ? t + 15 : t + Math.max(5, gauss(ag.stayAvg, ag.stayStd)*(0.5 + P[j].staying)); };
+  const score = (ag, j) => Math.max(0, ag.wPop*P[j].popularity + ag.wOwn*(j === ag.own ? 1 : 0) - W[ag.pos][j]);
   sim.step = function(){
     const t = sim.t, ev = {admitted: false, kicked: false};
     // 1. agents leave pubs
@@ -1975,29 +2032,21 @@ function makeSim(seed){
       queue[j] = []; inside[j] = 0;
     }
     // 4. arrivals at the pub crawl
-    for (const ag of A) if (ag.state === 0 && t >= ag.arrival && t < ag.leave) ag.state = 1;
+    for (const ag of A) if (ag.state === 0 && t === ag.arrival && t < ag.leave) ag.state = 1;
     // 5. pubs open
     for (let j = 0; j < NP; j++) open[j] = t >= P[j].open && t < P[j].close;
     // 6. everyone without a pub chooses one (softmax over score / RANDOMNESS_SCORE), random order
     const idle = []; for (const ag of A) if (ag.state === 1) idle.push(ag);
     for (let k = idle.length-1; k > 0; k--){ const r = Math.floor(R()*(k+1)); [idle[k], idle[r]] = [idle[r], idle[k]]; }
     for (const ag of idle){
+      if (ag.par){ const j = parNext(ag); if (j < 0) continue; ag.last = j; ag.target = j; ag.arriveAt = t + W[ag.pos][j]; ag.state = 2; continue; }
       const c = [], sc = [];
       for (let j = 0; j < NP; j++) if (open[j] && !ag.visited[j]){ c.push(j); sc.push(score(ag, j)); }
       if (!c.length) continue;
       const mx = Math.max(...sc), w = sc.map(x => Math.exp((x - mx)/C.RANDOMNESS_SCORE));
       const j = c[pickW(w)]; ag.target = j; ag.arriveAt = t + W[ag.pos][j]; ag.state = 2;
     }
-    // 7. arrivals at pubs: walk straight in, or estimate the wait and queue if it is shorter than d
-    for (const ag of A) if (ag.state === 2 && t >= ag.arriveAt){
-      const j = ag.pos = ag.target;
-      if (!open[j]){ ag.state = 1; continue; }
-      if (C_space(j) > 0 && !queue[j].length){ waits[j].push(t, 0); enter(ag, j, t); continue; }
-      const wait = (queue[j].length + 1)*(C.MIN_STAYING_TIME + C.STAYING_RANGE*P[j].staying)/P[j].capacity;
-      if (wait < ag.d){ queue[j].push(ag); ag.state = 3; ag.qSince = t; }
-      else ag.state = 1;   // chooses again next minute (may pick the same pub)
-    }
-    // 8. queues move
+    // 7. queues move (free spots go to the queue first)
     for (let j = 0; j < NP; j++){
       if (!open[j]) continue;
       while (queue[j].length && C_space(j) > 0){
@@ -2005,6 +2054,16 @@ function makeSim(seed){
         if (ag === ME){ inside[j]++; sim.player.inQueue = false; sim.player.inside = true; ev.admitted = true; }
         else { waits[j].push(ag.qSince, t - ag.qSince); enter(ag, j, t); }
       }
+    }
+    // 8. arrivals at pubs: walk straight in if there's room, otherwise queue if the estimated wait is under d
+    //    (par agents always queue); a closed pub or too long a queue -> choose again next minute
+    const qLen = queue.map(q => q.length), free = P.map((_, j) => open[j] ? C_space(j) : 0);
+    for (const ag of A) if (ag.state === 2 && t >= ag.arriveAt){
+      const j = ag.pos = ag.target;
+      if (free[j] > 0){ waits[j].push(t, 0); enter(ag, j, t); free[j]--; continue; }
+      const wait = (qLen[j] + 1)*(C.MIN_STAYING_TIME + C.STAYING_RANGE*P[j].staying)/P[j].capacity;
+      if (open[j] && (ag.par || wait < ag.d)){ queue[j].push(ag); qLen[j]++; ag.state = 3; ag.qSince = t; }
+      else ag.state = 1;
     }
     sim.t = t + 1; return ev;
   };
@@ -2019,39 +2078,20 @@ function makeSim(seed){
   return sim;
 }
 
-/* Story queues: the average queue (people) at each pub in each 15-min slot,
-   from a few runs of the calibrated crowd. Built in the background on load. */
-let QTAB = null, qtabBusy = false;
-// QTAB[j][slot] = average minutes the crowd actually waits at pub j when arriving in that 15-min slot.
-// Runs the crowd in small chunks so the page never freezes (a run is ~0.5 s of work on a laptop).
-function buildQueueTable(runs = 3){
-  if (qtabBusy || QTAB) return; qtabBusy = true;
-  const slots = Math.ceil(CONFIG.FINISH_TIME/15), sum = P.map(() => new Float64Array(slots)), cnt = P.map(() => new Float64Array(slots));
-  let r = 0, sim = makeSim(1000), t = 0;
-  const collect = () => sim.waits.forEach((w, j) => { for (let k = 0; k < w.length; k += 2){ const sl = Math.min(slots-1, Math.floor(w[k]/15)); sum[j][sl] += w[k+1]; cnt[j][sl]++; } });
-  const finish = () => { QTAB = sum.map((row, j) => Array.from(row, (v, k) => cnt[j][k] ? v/cnt[j][k] : 0)); qtabBusy = false; };
-  const chunk = () => {
-    const end = Math.min(CONFIG.FINISH_TIME, t + 40);
-    for (; t < end; t++) sim.step();
-    if (t >= CONFIG.FINISH_TIME){ collect(); r++; if (r >= runs) return finish(); sim = makeSim(1000 + r); t = 0; }
-    setTimeout(chunk, 0);
-  };
-  chunk();
-}
-async function queueTableReady(){ buildQueueTable(); while (!QTAB) await new Promise(res => setTimeout(res, 50)); }
-// The queue the story shows: the crowd's typical wait here and now, varied a little from night to night,
-// never above MAX_QUEUE. Returns {q: people ahead, wait: minutes}.
+/* Story queues come straight from the model (MODEL_QUEUES, made by make_queue_table.py):
+   the average wait for someone joining the queue, and the average number of groups queueing,
+   per pub and 15-min slot. Each night varies them a little, and they never go above MAX_QUEUE. */
+const QTAB = MODEL_QUEUES.wait15.map(r => r.map(v => v || 0)), QLEN = MODEL_QUEUES.queue15.map(r => r.map(v => v || 0));
+async function queueTableReady(){}
 function storyQueue(j, t){
   const k = Math.min(QTAB[j].length-1, Math.max(0, Math.floor(t/15)));
   let u = 0; while (!u) u = Math.random();
   const noise = Math.min(1.25, Math.max(0.75, Math.exp(0.15*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random()))));
-  let wait = Math.round(Math.min(CONFIG.MAX_QUEUE, QTAB[j][k]*noise));
+  const wait = Math.round(Math.min(CONFIG.MAX_QUEUE, QTAB[j][k]*noise));
   if (wait < 3) return {q: 0, wait: 0};
-  const perGroup = (CONFIG.MIN_STAYING_TIME + CONFIG.STAYING_RANGE*P[j].staying)/P[j].capacity;   // minutes per group ahead (model formula)
-  const q = Math.max(1, Math.round(wait/perGroup) - 1);   // groups ahead
-  return {q, wait};
+  return {q: Math.max(1, Math.round(QLEN[j][k]*noise)), wait};   // q = groups ahead of you
 }
-setTimeout(() => { try { buildQueueTable(); } catch(e){} }, 800);
+
 
 /* =====================================================================
    PAR CHALLENGE
@@ -2321,6 +2361,62 @@ async function showRank(mine){
   tb.innerHTML = top + (pos >= 10 ? `<tr><td colspan="3" class="mute">…</td></tr>` + lbRow(rows[pos], pos, me) : '');
 }
 $('bParAgain').onclick = () => startPar();
+/* ---- queue check: the model's hourly queue table; players flag cells that look wrong ---- */
+const QF = {};   // "pub|hour" -> {verdict, minutes}
+const qColor = v => { const stops = ['#ffffff','#c6dbef','#6baed6','#2171b5','#08306b'], x = Math.min(1, v/Math.max(1, QMAX))*(stops.length-1), i = Math.min(stops.length-2, Math.floor(x));
+  const h = c => [1,3,5].map(k => parseInt(c.slice(k, k+2), 16)), a = h(stops[i]), b = h(stops[i+1]), f = x - i;
+  return 'rgb(' + a.map((v0, k) => Math.round(v0 + (b[k]-v0)*f)).join(',') + ')'; };
+const QMAX = Math.max(...MODEL_QUEUES.wait60.flat().filter(v => v !== null));
+const hourLabel = h => String((17 + h) % 24).padStart(2, '0') + ':00';
+const VERD = {shorter: '↓', right: '✓', longer: '↑'};
+function renderQTable(){
+  const H = MODEL_QUEUES.wait60[0].length;
+  $('qTable').innerHTML = `<tr><th class="pn"></th>${Array.from({length: H}, (_, h) => `<th>${hourLabel(h)}</th>`).join('')}</tr>` +
+    P.map((p, j) => `<tr><th class="pn">${esc(p.name)}</th>${MODEL_QUEUES.wait60[j].map((v, h) => {
+      if (v === null) return '<td class="cl">closed</td>';
+      const f = QF[j + '|' + h], dark = v > 0.55*QMAX;
+      return `<td style="background:${qColor(v)}"><button data-j="${j}" data-h="${h}" style="color:${dark ? '#fff' : '#111'}" aria-label="${esc(p.name)} ${hourLabel(h)}: ${Math.round(v)} minutes">${Math.round(v)}</button>${f ? `<span class="fb">${VERD[f.verdict]}</span>` : ''}</td>`; }).join('')}</tr>`).join('');
+}
+$('qTable').onclick = async e => {
+  const b = e.target.closest('button[data-j]'); if (!b) return;
+  const j = +b.dataset.j, h = +b.dataset.h, v = Math.round(MODEL_QUEUES.wait60[j][h]), key = j + '|' + h, cur = QF[key] || {};
+  const end = hourLabel(h + 1);
+  const html = `<h3>${esc(P[j].name)}, ${hourLabel(h)}–${end}</h3>
+    <p>Our model says: about <b>${v} min</b> in the queue${v === 0 ? ' (no queue)' : ''}.</p><p><b>What do you think?</b></p>
+    <div class="qverd">${Object.entries({shorter: '↓ Shorter', right: '✓ About right', longer: '↑ Longer'}).map(([k, l]) => `<button class="chip ${cur.verdict === k ? 'sel' : ''}" data-q="${k}">${l}</button>`).join('')}</div>
+    <label class="q" for="qMin">How many minutes would you say? <span class="mute">(optional)</span></label>
+    <input type="number" id="qMin" inputmode="numeric" min="0" max="180" step="5" value="${cur.minutes ?? ''}" placeholder="minutes">
+    <p class="err" id="qErr"></p>
+    <div class="opts"><button class="btn ghost" data-v='"clear"'>${cur.verdict ? 'Remove my answer' : 'Cancel'}</button><button class="btn" data-v='"save"'>Save</button></div>`;
+  let verdict = cur.verdict || null, minTxt = cur.minutes ?? '';
+  const done = sheet(html);
+  const box = document.querySelector('.qverd');
+  box.onclick = ev => { const c = ev.target.closest('[data-q]'); if (!c) return; verdict = c.dataset.q; box.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); };
+  $('qMin').oninput = ev => { minTxt = ev.target.value; };
+  const res = await done;
+  const mins = minTxt !== '' && isFinite(+minTxt) ? Math.max(0, Math.min(180, Math.round(+minTxt))) : null;
+  if (res === 'save'){
+    if (!verdict && mins !== null) verdict = mins < v ? 'shorter' : mins > v ? 'longer' : 'right';
+    if (verdict) QF[key] = {verdict, minutes: mins}; 
+  } else if (res === 'clear') delete QF[key];
+  renderQTable();
+};
+$('bToQ').onclick = () => { $('qRuns').textContent = MODEL_QUEUES.runs; renderQTable(); $('qStatus').textContent = ''; show('s-qcheck'); };
+$('bQSkip').onclick = () => show('s-parend');
+$('bQSend').onclick = async () => {
+  const items = Object.entries(QF).map(([k, f]) => { const [j, h] = k.split('|').map(Number);
+    return {pub: P[j].name, hour: hourLabel(h), model_min: Math.round(MODEL_QUEUES.wait60[j][h]), verdict: f.verdict, their_min: f.minutes}; });
+  const comment = $('qComment').value.trim().slice(0, 800);
+  if (!items.length && !comment){ showErr('qStatus', "Tap a cell first, or write something in the box. (Or press Skip.)"); return; }
+  const p = S.profile, row = {id: S.id, version: CONFIG.VERSION, nickname: p.nickname, programme: p.programme, year: p.year, crawls: p.crawls, par_before: p.par_before,
+    n_answers: items.length, n_shorter: items.filter(x => x.verdict === 'shorter').length, n_right: items.filter(x => x.verdict === 'right').length,
+    n_longer: items.filter(x => x.verdict === 'longer').length, feedback_json: JSON.stringify(items), comment, model_runs: MODEL_QUEUES.runs};
+  $('bQSend').disabled = true; $('qStatus').textContent = 'Sending…';
+  try { const r = await API.save('queues', row); $('qStatus').textContent = r === 'offline' ? 'Test mode: kept in this browser only.' : 'Thank you! Your answers were sent. 🍻';
+    toast('Thanks!'); setTimeout(() => { show('s-parend'); $('bToQ').disabled = true; $('bToQ').textContent = 'Thanks, answers sent ✓'; }, 1400); }
+  catch(e){ $('qStatus').textContent = "Couldn't send right now. Please try again."; }
+  $('bQSend').disabled = false;
+};
 $('bPeBoard').onclick = () => openBoard();
 $('bBoardPlay').onclick = () => openParIntro();
 $('bBoardHome').onclick = () => { $('bParOnly').hidden = !store.get('surveyDone', false); show('s-intro'); };
