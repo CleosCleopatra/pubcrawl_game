@@ -1,0 +1,74 @@
+<!-- ============ PUBÉMON SCREENS ============ -->
+<section class="screen" id="s-starter">
+  <div class="pmlineup reveal" id="stLineup"></div>
+  <div id="stText" class="panel"></div>
+  <button class="btn wide" id="bStNext" hidden>Continue</button>
+  <button class="btn wide" id="bStHunt">Go hunting!</button>
+  <button class="btn ghost wide" id="bStHub">Team and Pub Mart</button>
+</section>
+
+<section class="screen" id="s-hub">
+  <div class="panel levelpanel" id="hubLevel"></div>
+  <button class="btn wide" id="bHubHunt">Start level 1</button>
+  <p class="drinktip" id="hubTip"></p>
+  <div class="panel" id="hubTeam"></div>
+  <div class="panel" id="hubMart"></div>
+  <div class="panel"><h3 style="margin:0 0 8px">Bag</h3><div class="bagline"></div></div>
+  <div class="panel"><h3 style="margin:0 0 4px" id="hubBadgeHead">Badges</h3><p class="mute" style="font-size:16px;margin:0 0 8px">Get into a pub during a hunt to earn its badge. Section pubs are gyms: beat the section's spirit to win the badge (gold ring).</p><div class="badges" id="hubBadges"></div></div>
+  <button class="btn ghost wide" id="bHubDex">Pubédex</button>
+  <p class="mute" id="hubBest" style="text-align:center;margin:0"></p>
+  <p style="text-align:center;margin:0"><button class="linkbtn" id="bHubNew">Find another starter</button></p>
+</section>
+
+<section class="screen" id="s-huntend">
+  <h2 id="heHead">The level is over</h2>
+  <p id="heSub"></p>
+  <div class="stats" id="heScore"></div>
+  <div class="pmlineup caught" id="heCaught"></div>
+  <div class="panel" id="heBoard"></div>
+  <button class="btn wide" id="bEndHunt">Fly to the next level</button>
+  <button class="btn ghost wide" id="bEndHub">Team and Pub Mart</button>
+  <button class="btn ghost wide" id="bEndDex">Pubédex</button>
+</section>
+
+<section class="screen" id="s-dex">
+  <h2 id="dexHead">Pubédex</h2>
+  <div class="dexgrid" id="dexGrid"></div>
+  <button class="btn ghost wide" id="bDexBack">Back</button>
+</section>
+
+<button class="pmmenu" id="pmMenu">MENU</button>
+
+<div class="battle" id="battle" hidden>
+  <div class="bfield">
+    <div class="bplate foe" id="bFoePlate"><b id="bFoeName"></b> <span class="blv" id="bFoeLv"></span><div class="typeline">Type: <span class="btype" id="bFoeType"></span></div><div class="hpbar"><span>HP</span><div><i id="bHp"></i></div></div></div>
+    <div class="bspr foe" id="bFoeSpr"></div>
+    <div class="bball" id="bBall"></div>
+    <div class="bspr me" id="bMeSpr"></div>
+    <div class="bplate me"><b id="bMeName"></b> <span class="blv" id="bMeLv"></span><span class="bclock" id="bClock"></span><div class="hpbar"><span>HP</span><div><i id="bMeHp"></i></div></div><div class="hpnum" id="bMeHpTxt"></div><div class="xpbar"><i id="bMeXp"></i></div></div>
+  </div>
+  <div class="bbox"><button class="bhelp" id="bHelp" aria-label="How battles work">?</button><p class="btext" id="bText"></p><div class="bmenu" id="bMenu"></div></div>
+</div>
+
+<section class="screen" id="s-final">
+  <p class="pmlogo" style="font-size:clamp(24px,7vw,40px)">THE END</p>
+  <p style="text-align:center">You made it through all four pub crawls!</p>
+  <div class="panel finchamp" id="finChamp"></div>
+  <div class="panel"><table class="fintab"><thead><tr><th>Level</th><th>Result</th><th>Caught</th></tr></thead><tbody id="finRows"></tbody></table></div>
+  <div class="stats" id="finStats"></div>
+  <div class="panel"><h3 style="margin:0 0 6px">Your team</h3><div class="monlist" id="finTeam"></div></div>
+  <div class="panel"><div class="chips" id="finBoardSel"></div><div id="finBoard"></div></div>
+  <button class="btn ghost wide" id="bFinDex">Pubédex</button>
+  <button class="btn wide" id="bFinNew">New game: retry from the very start</button>
+</section>
+
+<div class="balloonov" id="balloonOv" hidden>
+  <div class="sky"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="balloonimg" id="balloonImg"></div></div>
+  <div class="dlg" id="balloonDlg"></div>
+</div>
+
+<div class="creditsov" id="creditsOv" hidden>
+  <div class="cmap" id="cMap"></div>
+  <div class="croll" id="cRoll"></div>
+  <p class="ctap">Tap to skip</p>
+</div>

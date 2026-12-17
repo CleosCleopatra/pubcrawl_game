@@ -12,16 +12,17 @@
  * automatically the first time they appear.
  */
 
-const ALLOWED_TABS = ['survey', 'par'];
+const ALLOWED_TABS = ['survey', 'par', 'queues', 'pubemon'];
 
 /** GET ?action=leaderboard returns the leaderboard, ?action=stats everyone's pub ratings, as JSON. */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'leaderboard') return json_(getLeaderboard());
   if (e && e.parameter && e.parameter.action === 'stats') return json_(getStats());
+  if (e && e.parameter && e.parameter.action === 'pmboard') return json_(getPubemonBoard(Number(e.parameter.level) || 1));
   return json_({ok: true, info: 'Pub Crawl Night backend is running.'});
 }
 
-/** The game POSTs {kind: 'survey' | 'par', row: {...}} as plain text. */
+/** The game POSTs {kind: 'survey' | 'par' | 'queues', row: {...}} as plain text. */
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
@@ -75,6 +76,19 @@ function getLeaderboard() {
     finish_min: Number(r[iM]) || 0,
     visited: Number(r[iV]) || 0
   }));
+}
+
+/** Pubémon: everyone who went par on a level, earliest first: [{nick, id, par_min}] (par_min = minutes after midnight, 15:00 = 900). */
+function getPubemonBoard(level) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('pubemon');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getDataRange().getValues(), h = v[0].map(String);
+  const iN = h.indexOf('nickname'), iL = h.indexOf('level'), iP = h.indexOf('par'), iM = h.indexOf('par_min'), iI = h.indexOf('id');
+  if (iL < 0 || iM < 0) return [];
+  return v.slice(1)
+    .filter(r => Number(r[iL]) === level && (r[iP] === true || String(r[iP]).toLowerCase() === 'true') && r[iM] !== '')
+    .map(r => ({nick: String(r[iN]).slice(0, 20), id: String(r[iI]), par_min: Number(r[iM])}))
+    .sort((a, b) => a.par_min - b.par_min);
 }
 
 /** Everyone's ratings per pub: {pubs: {name: {n, mean, sd}}} from the pop_<name> columns of "survey". */
