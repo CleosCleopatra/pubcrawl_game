@@ -361,7 +361,10 @@ const GYM_LINE = {
   M: "If it moves and shouldn't: duct tape.", D: "I'll fight you right after I fix this one bug. Give me six hours.",
   Z: 'Why fight you myself when I can build a robot to lose for me?', TD: "It doesn't have to work. It has to look good.",
   GS: 'Can you find Globala Punkten?'};
-const isGym = j => !!P[j].program && !!GYM_TEAM[P[j].program];
+const isGym = j => !!P[j] && !!P[j].program && !!GYM_TEAM[P[j].program];
+// badges come from every level, and some of those pubs are not on tonight's crawl: look the section up by name
+const progOfPub = name => { const p = P.find(q => q.name === name) || L1.pubs.find(q => q.name === name) || EXTRA_PUBS[name]; return p && p.program; };
+const gymBadges = () => badges().filter(b => !!GYM_TEAM[progOfPub(b)]).length;
 const gymCol = j => GYM_COL[Object.keys(GYM_TEAM).indexOf(P[j].program) % GYM_COL.length];
 const gymName = j => `the ${SEC(P[j].program)} spirit`;
 
@@ -676,7 +679,7 @@ function rivalTrainer(final = false){
     win: first ? ['Unexpected result. Logging as outlier.'] : RIVAL_LINES[key].lose, lose: ['As predicted. Better luck next simulation.']};
 }
 function gymTrainer(j){
-  const nb = badges().filter(b => isGym(P.findIndex(p => p.name === b))).length, lv = 7 + 2*nb, ids = GYM_TEAM[P[j].program];
+  const nb = gymBadges(), lv = 7 + 2*nb, ids = GYM_TEAM[P[j].program];
   return {name: gymName(j).toUpperCase(), art: ART.helgon(gymCol(j), P[j].program), kind: 'gym', pub: j, team: ids.map((id, k) => makeMon(id, lv - 1 + k)),
     reward: ECON.gymPerLevel*lv,
     hello: [`Welcome to the ${P[j].name} gym! I am the spirit of section ${SEC(P[j].program)}.`, GYM_LINE[P[j].program] || 'Show me what you\'ve got!', `Beat me and the ${P[j].name} badge is yours!`],
@@ -716,7 +719,7 @@ async function huntStock(j){   // you just got into pub j
   healAll(); toast('Your team is fully healed', P[j].name, 1600);
   if (!badges().includes(P[j].name)){
     if (isGym(j)){
-      const go = await ask(`${P[j].name} gym`, `<p><b>${esc(gymName(j))}</b> guards this pub. Beat their team (Lv${7 + 2*badges().filter(b => isGym(P.findIndex(p => p.name === b))).length}ish) to win the <b>${esc(P[j].name)} badge</b>.</p>`, [{v: true, l: 'Challenge!'}, {v: false, l: 'Not now'}]);
+      const go = await ask(`${P[j].name} gym`, `<p><b>${esc(gymName(j))}</b> guards this pub. Beat their team (Lv${7 + 2*gymBadges()}ish) to win the <b>${esc(P[j].name)} badge</b>.</p>`, [{v: true, l: 'Challenge!'}, {v: false, l: 'Not now'}]);
       if (go){ const won = await trainerBattle(gymTrainer(j)); if (won) giveBadge(j); healAll(); }
     } else giveBadge(j);
   }

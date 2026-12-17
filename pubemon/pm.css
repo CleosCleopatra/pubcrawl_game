@@ -235,3 +235,7 @@ input[type=text],input[type=number],textarea{font-size:22px}
 .ctap{position:absolute;bottom:8px;right:12px;font:400 14px var(--px);opacity:.6;margin:0}
 @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
 @media (prefers-reduced-motion:reduce){.croll{animation-duration:60s}}
+
+/* the highlighted words in the drinks tip must stand out from the tip's own background */
+.modebar .drinktip b{color:#b0352c;text-decoration:underline}
+.modebar .drinktip.low b{color:#fff3b0}
